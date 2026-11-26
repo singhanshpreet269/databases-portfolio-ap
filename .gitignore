@@ -7,3 +7,9 @@
 .env
 __pycache__/
 Module01/telemetry.csv
+
+Module06a/history.db
+Module06a/*.csv
+Module06a/*.parquet
+Module05/normalize.db
+.venv/
