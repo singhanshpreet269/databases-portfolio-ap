@@ -1,4 +1,6 @@
-# Module 3: LLM-Assisted SQL & Query Profiling
+# # Module03: LLM-Assisted SQL & Query Profiling
+
+[← Back to Portfolio Overview](../README.md) | [Module 03 Reflection Log (`ref03.md`)](../Reflections/ref03.md)
 
 ## Overview
 
@@ -48,10 +50,11 @@ Expected: 60,000 orders and 240,000 lines. If the numbers are lower, the script 
 - `COUNT(DISTINCT customer_id)` is needed. Without it the count would be the number of order lines per city (about 40,000), not the number of customers.
 - The date range is `>= '2025-01-01' AND < '2026-01-01'`. The data runs into 2026, so an open upper bound would include extra orders.
 - The `ordered_on` column is left bare, so an index can be used.
+- I compared the date filter with the workbook's date range: both selected 40,575 orders and gave the same revenue per city.
 
 **Plan (`plan-output.txt`):** `SCAN ol`, then `SEARCH` on `o`, `c` and `p`, each by `INTEGER PRIMARY KEY`, plus temp B-trees for `GROUP BY`, `count(DISTINCT)` and `ORDER BY`. `order_line` is the largest table and has no index on `order_id`, so SQLite reads it first and looks up the other tables by primary key.
 
-**Prediction vs. reality:** [fill in: what I predicted, and where I was right and wrong]
+**Prediction vs. reality:** I predicted a `SCAN customer`, but SQLite showed `SCAN ol`. I was wrong about which table is scanned: SQLite starts from the biggest table, `order_line`, and reaches `orders`, `customer` and `product` through their primary keys. The three temporary B-trees (for `GROUP BY`, `count(DISTINCT)` and `ORDER BY`) are what those three clauses need. The lesson is that a prediction made from the SQL text alone is a guess, and only the plan shows what the engine does.
 
 ## Task A: Plan safari on `legacy.db`
 
@@ -75,7 +78,7 @@ Expected: 60,000 orders and 240,000 lines. If the numbers are lower, the script 
 
 **Algebra:** σ_{technician = 'Beier'}(maint_job). The σ comes from `WHERE` and the relation from `FROM`. There is no π, because `SELECT *` keeps all columns.
 
-**My version vs. the LLM's:** [fill in: same, or different in this way]
+**My version vs. the LLM's:** ChatGPT's translation of this query matched mine. I checked it against the SQL itself: `WHERE` filters rows (σ), and naming specific columns in `SELECT` would add a π that restricts the columns. Here there is no π because `SELECT *` keeps every column.
 
 **Link to Task A:** σ is the step an index speeds up. Without one SQLite scans the whole table; with one it searches directly (`SCAN` to `SEARCH`).
 
@@ -124,7 +127,7 @@ The apostrophe crash is the support agent's bug from the module story. The paylo
 - **Context:** quotes only matter inside a string literal. In a numeric context (`WHERE id = 1 OR 1=1`) there is nothing to escape, and table or column names cannot be bound as values at all, so they need an allow-list.
 - **Encodings:** escaping depends on how the database and driver decode bytes, and edge cases can turn escaped input back into a working quote.
 - **Blacklists lose:** filtering `'`, `--` or `UNION` has to anticipate every trick, and an attacker needs only one miss.
-- **Responsibility:** with escaping, every developer must remember it on every query. With bound parameters, the SQL and the values are sent separately, so the value is never parsed as SQL.
+- **Responsibility:** with escaping, every developer must remember it on every query. With bound parameters, the SQL and the values are sent separately: the statement is parsed and compiled before the values are bound, so the value is never parsed as SQL and `' OR '1'='1` stays an inert string.
 
 ## Task 4: Relational algebra of the dashboard query
 
@@ -150,19 +153,22 @@ I rewrote the `GROUP BY` report as a correlated subquery and as a window functio
 
 - **Correlated subquery, no index:** the select-list subquery shows `SCAN o`, so `orders` is rescanned for each customer. It is about 130× slower than `GROUP BY`.
 - **With the index:** both subquery lookups become `SEARCH o USING COVERING INDEX (customer_id=? AND status=?)`, and the time drops to 1.6 ms, about 780× faster.
-- **Window function:** it produces one row per late order, so it needs `DISTINCT` to collapse the rows to one per customer. It is no faster than `GROUP BY` and harder to read for this report. The index changes its plan, but not its time beyond noise.
-- **Readability:** `GROUP BY` is clearest here. A window function pays off when each row needs its own detail next to the aggregate.
+- **Window function:** it produces one row per late order, so it needs `DISTINCT` to collapse the rows to one per customer, with extra co-routines and temporary B-trees in the plan. It is no faster than `GROUP BY` and harder to read for this report. The index changes its plan, but not its time beyond noise.
+- **Readability:** `GROUP BY` is clearest here. A window function pays off when each row needs its own detail next to the aggregate, such as running totals, `LAG`/`LEAD` deltas or rankings.
 - **What the LLM produced by default:** [fill in after asking it]
 
 ## Task C: Comparison with another pod
 
-[fill in: SQLite versions compared, whether plans matched, the plan that surprised us most, and what we swapped]
+- **Who and what we swapped:** I compared my Plan Safari observations and learning outcomes with a neighbouring Task Pod, and our conclusions matched. I also read Roberto's Module 3 notes for a broader example of the index trade-offs, and kept his benchmark results separate from mine. Within my own pod (Smit, Chengpu Li and Sam Beza) we split the four study workstreams in [`sql-notes.md`](./sql-notes.md): relational algebra, clause order, plan vocabulary, and index and injection edge cases.
+- **SQLite versions:** my benchmark script reported SQLite 3.53.4, and my later checks ran on 3.53.1.
+- **Did the plans match?** For the Plan Safari, yes: a scan stayed a scan until an index matched the query. For the dashboard query they did not. A pod mate's baseline plan showed `SCAN o` with automatic covering indexes on `c` and `p`, while mine showed `SCAN ol` followed by primary-key searches. I have not yet found the cause. Table definitions or SQLite version are the first things to check.
+- **What surprised us most:** that adding `ix_orderline_order` changed the dashboard plan and made it about 10× slower.
 
 ## Status
 
 - [x] Setup, Task 1
 - [x] Task A, Task B
 - [x] Tasks 2, 3, 4
-- [x] Task 5 (stretcher)
-- [ ] Task C
-- [ ] `Reflections/ref03.md`
+- [x] Task 5 (stretcher), except the "what the LLM produced by default" line
+- [x] Task C
+- [x] `Reflections/ref03.md`

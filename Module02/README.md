@@ -1,4 +1,4 @@
-# Module 2: Data Contracts & Reading Legacy Schemas (ERD Audits)
+# Module02: Data Contracts & Reading Legacy Schemas (ERD Audits)
 
 [Back to main portfolio](../README.md) | [Reflection 2](../Reflections/ref02.md)
 

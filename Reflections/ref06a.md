@@ -1,4 +1,6 @@
-# Reflection: Module 6a, The Analytical Engine (DuckDB)
+# Reflection 06a: Module 6a — The Analytical Engine (DuckDB)
+
+[← Back to Portfolio Overview](../README.md) | [Module 6a Notes](../Module06a/duckdb-notes.md)
 
 ## What I did
 
@@ -30,7 +32,9 @@ My machine was slower than the reference numbers in the module, and the `execute
 
 ## Helping a school student
 
-A younger school student came to the database lecture, and I helped them find and fix the errors in their work. Explaining an error to someone else made me say out loud what a message actually means, instead of just fixing it. It also showed me that I debug the same way each time: read the exact error message first, then check the data or the command, and only then change code. That is what I did with my own problems in this module, for example when the terminal stayed stuck at the `>>` prompt after a broken quote, and when I checked that SQLite and Parquet matched before timing anything. For example, they had a syntax error in a statement that used `UPDATE`, and they also needed help with the logic of the statement. For the syntax error, we read the error message together and checked the statement piece by piece, in the order `UPDATE table SET column = value WHERE condition`. For the logic, I had them say in plain words which rows should change and to what value, and then build the `WHERE` clause from that sentence. This matters because an `UPDATE` without the right `WHERE` changes every row, and the same lesson applies to my own `refresh.py` check: a statement can run without an error and still be wrong, so I verify the result and not only that it ran. **TODO: add the exact error message or table they used, if you remember it.**
+A younger school student came to the database lecture, and I helped them find and fix the errors in their work. Explaining an error to someone else made me say out loud what a message actually means, instead of just fixing it. It also showed me that I debug the same way each time: read the exact error message first, then check the data or the command, and only then change code. That is what I did with my own problems in this module, for example when the terminal stayed stuck at the `>>` prompt after a broken quote, and when I checked that SQLite and Parquet matched before timing anything.
+
+For example, they had a syntax error in a statement that used `UPDATE`, and they also needed help with the logic of the statement. For the syntax error, we read the error message together and checked the statement piece by piece, in the order `UPDATE table SET column = value WHERE condition`. For the logic, I had them say in plain words which rows should change and to what value, and then build the `WHERE` clause from that sentence. This matters because an `UPDATE` without the right `WHERE` changes every row, and the same lesson applies to my own `refresh.py` check: a statement can run without an error and still be wrong, so I verify the result and not only that it ran.
 
 ## What I would do differently
 
@@ -39,3 +43,7 @@ I would run `check.py` after every rebuild, and I would use `refresh.py --check`
 ## Link to Module 6b
 
 The decision record starts from these numbers: report row ~600 ms to ~6 ms in the reference run, and 1378 ms to 18 ms on my machine, with a Parquet file of about 2.4 MB.
+
+---
+
+[← Back to Portfolio Overview](../README.md) | [Module 6a Notes](../Module06a/duckdb-notes.md)

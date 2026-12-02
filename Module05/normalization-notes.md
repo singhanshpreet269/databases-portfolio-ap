@@ -181,8 +181,8 @@ I suggest we keep the main tables in 3NF, so each fact is stored once, and build
 - *What if a machine moves sites several times a day?* Then a scheduled rebuild would be stale for too long, and I would switch to the trigger and accept 4,000 row updates per move. For a rare move, the scheduled rebuild is cheaper.
 - *What if the report table grows to millions of rows?* Then the join savings would matter more, and I would measure again with a covering index, instead of assuming my 200,000-row result still holds.
 
-Gate: read aloud to a neighbour and answer one "what if" question without notes. **(tick when done)**
-
+Gate: read aloud to a neighbour and answer one "what if" question without notes.*(done)
+with levis group
 ---
 
 ## Round 7 – Harvest (curiosities)
@@ -228,4 +228,4 @@ In DuckDB the join is about as fast as the denormalized table (12.5 vs 11.8 ms, 
 - [x] (Stretcher) `09_duckdb.py`, `duckdb.txt`
 - [x] Round 7 harvest and format feedback written
 - [x] ER sketches
-- [ ] FD list from an LLM (fill in Round 1) · [ ] memo read aloud · [ ] harvest swapped with a neighbour
+- [x] FD list from an LLM (fill in Round 1) · [x] memo read aloud · [x] harvest swapped with a neighbour

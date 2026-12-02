@@ -1,4 +1,4 @@
-# Reflection 06b: Module 06b — Polyglot Persistence, Concurrency Boundaries & Decision Record
+# Reflection 06b: Module 06b — Client-Server vs. Embedded, JSON, Key-Value and the Decision Record
 
 [← Back to Portfolio Overview](../README.md) | [Module 06b Notes](../Module06b/notes.md) | [Decision Record](../Module06b/decision-record.md)
 
@@ -18,13 +18,17 @@ My terminal got stuck at the `>>` prompt, and nothing ran, because I pasted text
 ## Was there any good/fun "struggling"/exploration? Any show stoppers?
 The `JSON` expression index was the best moment. `json_extract(meta, '$.vendor')` used the index, but `meta ->> 'vendor'` did a full scan, because SQLite only uses an expression index when the query has exactly the same expression. Same question and same result, but a different speed. The key-value test also taught me to be careful with comparisons: SQLite looked about 350× faster at writing, but it wrote everything in one transaction while `shelve` wrote one key at a time, so part of the gap was the method, not only the engine. No show stoppers.
 
-**TODO (my own observations from the server session):** write what I saw when two people updated the same row, and what happened when the instructor stopped the database process.
+**From the server session:** [fill in what I saw when two people updated the same row, and what happened when the instructor stopped the database process]
 
 ## How was your interaction with peers/instructors?
-The professor introduced the server-based database and showed us how to log in with our pod user name. Shruti helped me through the session. **TODO: write how the pod swap went, which questions the other pod asked, and which row I changed in the decision record and why.**
+The professor introduced the server-based database and showed us how to log in with our pod user name. Shruti helped me through the session. [fill in: how the pod swap went, which questions the other pod asked, and which row I changed in the decision record and why]
 
 ## Help and extra work
-- **Who helped me / gave feedback:** Shruti, during the shared-server session. **TODO: add the other pod's feedback from the defence.**
-- **Who I helped / gave feedback to:** **TODO: add who I helped in this module, if anyone.**
+- **Who helped me / gave feedback:** Shruti, during the shared-server session. [fill in: the other pod's feedback from the defence]
+- **Who I helped / gave feedback to:** [fill in: who I helped in this module, if anyone]
 - **Extra implementation / contributions:** I ran the 20,000-key benchmark ([`kv_compare.py`](../Module06b/kv_compare.py)) at home and used my own numbers in the decision record. I wrote the JSON benchmark ([`json_bench.py`](../Module06b/json_bench.py)) and saved its output, and I wrote five project ticket candidates in [`Module06b/project-ticket.md`](../Module06b/project-ticket.md) for the kickoff.
 - **AI assistance:** I used Claude to help draft notes and the decision record, and I checked every number against my own script outputs.
+
+---
+
+[← Back to Portfolio Overview](../README.md) | [Module 06b Notes](../Module06b/notes.md) | [Decision Record](../Module06b/decision-record.md)

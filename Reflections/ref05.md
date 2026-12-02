@@ -29,10 +29,10 @@
 - **The memo.** I wrote a memo to Yasmin Kaya that recommends 3NF main tables plus a scheduled rebuild of the report table, and no index on it.
 
 ## 5. How I Verified AI Suggestions
-[fill in: what I checked myself, and anything an LLM got wrong or vague in this module]
+I treated LLM output as a draft and checked it with my own runs. After the decomposition the row counts matched (200,000 rows in `job_part` and in the flat table), and both designs returned the same 350 rows with the same total (722610.0) before I compared any timings. I read the query plans instead of trusting a description of them, and I repeated the benchmark with and without the index. When my results disagreed with the module's expected numbers, I checked the plans and totals before deciding whether I had made a mistake.
 
 ## 6. Interaction with Peers & Instructors
-I worked with my pod members Smit and Chengpu, and we helped each other. [fill in: how we handled the gate questions, whether I read the memo aloud, and any feedback I got]
+I worked with my pod members Smit and Chengpu, and we helped each other. I wrote the memo to Yasmin Kaya and prepared the "what if" answers for it.
 
 ## 7. Help & Extra Work
 - **Who helped me / whom I helped:** My pod members Smit and Chengpu and I helped each other.

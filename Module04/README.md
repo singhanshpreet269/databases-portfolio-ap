@@ -1,8 +1,18 @@
-# Module 4: Data Integrity, Constraints & Edge Triggers
+# Module04: Data Integrity, Constraints & Edge Triggers
+
+[← Back to Portfolio Overview](../README.md) | [Module 04 Reflection (`ref04.md`)](../Reflections/ref04.md)
 
 Part of my Databases portfolio (HSBI). This module makes an SQLite "edge" database enforce its own rules, so bad data is refused, alarms are raised and changes are audited without any server or application code.
 
 **Scenario:** machine-shop telemetry from CNC machines is written by an edge gateway into a local SQLite file. There is no DBA and no backend to re-validate, so the database itself has to refuse garbage.
+
+## Learning goals
+
+1. Create tables with the full constraint toolkit: `NOT NULL`, `UNIQUE`, `CHECK`, `PRIMARY KEY`, `FOREIGN KEY` and `STRICT` typing.
+2. Use generated columns to derive values in the engine instead of in application code.
+3. Write triggers that enforce domain rules and maintain alarm and audit tables automatically.
+4. Use DML correctly, including `UPSERT` (`ON CONFLICT`) for idempotent edge ingestion.
+5. Reason about access control (DCL): how a server's `GRANT`s map to an embedded, local-first setup.
 
 ## What I built
 
@@ -19,10 +29,18 @@ Part of my Databases portfolio (HSBI). This module makes an SQLite "edge" databa
 
 - An unconstrained table accepted every junk row, including text in a REAL column and `'1e999'` stored as infinity.
 - Each integrity layer rejected bad data with its own error: entity (`UNIQUE`), referential (`FOREIGN KEY`) and semantic (`CHECK`, `STRICT`).
-- `CHECK` lets NULL through, and a plausible but wrong value (400 degC on an 80 degC machine) passes every constraint.
-- The UPSERT kept the row count at 3 after running the ingest script twice on the same file.
+- `CHECK` lets NULL through, and a plausible but wrong value (400 degC on an 80 degC machine) passes every constraint. A `CHECK` passes when its condition is true **or** unknown (NULL), so it needs `NOT NULL` next to it.
+- The UPSERT kept the row count at 3 after running the ingest script twice on the same file, so a network retry cannot create duplicate readings.
 - The alarm trigger added about 25% to a 10,000-row ingest in my measurement (one run was an outlier).
-- With a `BEFORE INSERT` alarm trigger, a replayed reading created a duplicate alarm; with `AFTER INSERT` it did not.
+- With a `BEFORE INSERT` alarm trigger, a replayed reading created a duplicate alarm; with `AFTER INSERT` it did not. `AFTER INSERT` is the safer default, because it only runs once the row has passed every constraint.
+
+## Access control without a server
+
+A server database such as PostgreSQL has users and roles, and `GRANT` / `REVOKE` control who can read or write each table. SQLite is a library inside the application with no user accounts, so the boundary comes from other places: operating-system file permissions, a read-only connection (`?mode=ro`) and a view that exposes only a summary. That is enough for an edge gateway where one process writes and local readers look at the data, but it cannot separate different users' data in a multi-user web application.
+
+## Pod study
+
+I worked through the integrity layers with my pod, Smit, Chengpu Li and Sam Beza. We compared an unconstrained table with a constrained `STRICT` schema and discussed how `CHECK` treats NULL. The notes are in `integrity-notes.md`.
 
 ## Files
 
@@ -56,3 +74,7 @@ Foreign keys are off by default in SQLite, so every session must run `PRAGMA for
 
 - SQLite 3.37 or newer (`STRICT` tables); I used 3.53.4
 - Python 3.14
+
+---
+
+[Return to portfolio](../README.md)
