@@ -1,43 +1,47 @@
-# Reflection 05 — Normalization vs. Denormalization
+# Reflection 05: Module 05 — Normalization, Denormalization & Reporting Trade-offs
 
-## Take-away
+[← Back to Portfolio Overview](../README.md) | [Module 05 Overview](../Module05/README.md)
 
-**What do you want to remember? What would be your advice to your past self?**
+**Topic:** Module 05 — functional dependencies, 1NF/2NF/3NF decomposition, anomalies, and the read/write trade-offs of a denormalized report table
 
-Denormalization is not automatically faster; it only pays when the join is the expensive part. On 200,000 rows my denormalized report table was slower than the 4-way join (99 ms vs 82 ms) until I dropped its index (53 ms). The real cost showed up on writes and storage: one site change touches 1 row in 3NF but 4,000 in the report table, and the report table is about 2.7x larger. In the DuckDB stretcher the same query ran in about 12.5 ms on the join and 11.8 ms on the report table, so an engine that is good at joins removes the read-side reason to denormalize (but not the write cost). Advice to my past self: measure with a warm cache, read the query plan, and count rows touched instead of trusting milliseconds.
+---
 
-## What was good?
+## 1. Key Take-Aways & Advice
+- **Functional dependencies come from the domain, not from a sample.** In the 5-row extract, `technician → machine_id` and `part_price → part_no` looked true, but they were accidents of the sample. Only `job_id → machine_id, technician, done_on`, `machine_id → site` and `part_no → part_price` are real rules.
+- **Denormalization moves cost from reads to writes and storage.** The normalized tables took 3,976 KB and the denormalized report table 10,832 KB (about 2.7×). One site update touched 1 row in 3NF but 4,000 rows in the report table, so the number of rows touched is the figure that scales.
+- **An index can make a query slower.** With `ix_report_machine` the dashboard query took about 99 ms. Without it, a plain `SCAN` took about 53 ms, which was also faster than the 4-way join (72 to 82 ms). The planner walked the whole index and then fetched every row from the table.
+- **A denormalized copy goes stale.** In my staleness demo, after updating only `machine`, the normalized design said Hamburg and the report still showed the old site. A scheduled rebuild fixed it, and so did a trigger, but the trigger costs 4,000 row updates on every site change.
+- **Advice:** Keep the main tables in 3NF, build a separate report table only when you can show it is worth it, and compare plans and ratios, not single timings.
 
-**Which measurement, circuit, or explanation worked well — and why?**
+## 2. What Was Good?
+- **Short rounds with one artefact each.** Moving from dependencies, to anomalies, to the 3NF decomposition, to the race and the price made each step concrete. The gate questions and the theory boxes "when you need them" worked better for me than a separate study phase.
+- **A negative result.** The denormalized table did not win at first, which taught me more than a textbook speedup would have.
+- **Reproducing the three anomalies.** The update anomaly left `cnc-01` with two sites, the insert anomaly forced a junk row with NULLs, and the delete anomaly made `P-0002` and its price disappear.
 
-Running `EXPLAIN QUERY PLAN` on both designs explained the surprising timings: with the index, SQLite walked the whole index and then fetched every row from the table; without it, one plain scan was faster. The staleness demo (update `machine` only, report keeps the old site, then fix by rebuild or trigger) made the update anomaly from Round 2 concrete. Comparing SQLite with DuckDB on the same data showed how much the engine matters.
+## 3. What Was Difficult & Where I Struggled
+- **My numbers did not match the module.** The module expected 3,500 result rows and a "denormalized wins" story, but my query returned 350 rows (50 machines × 7 technicians, total 722610.0) and the denormalized table only won once the index was dropped. For a while I could not tell whether I had made a mistake, so I checked the plans and the totals.
+- **Noisy timings.** The normalized query moved between 72 and 82 ms from run to run, so I compared plans and ratios and not single numbers.
+- **Windows PowerShell.** There is no heredoc, and `Set-Content -Encoding utf8` in PowerShell 5.1 adds a hidden BOM that broke `.timer off` on line 1 of my scripts.
 
-## What was difficult?
+## 4. Good / Fun Struggling & Exploration
+- **The DuckDB stretcher.** The same dashboard query took 12.5 ms on the normalized tables and 11.8 ms on the denormalized one (within noise), against 72 to 99 ms in SQLite. A columnar engine removes the read-side reason to denormalize, but not the write cost (4,000 rows per site change) or the 2.7× storage.
+- **The harvest.** I collected eight curiosities, such as money stored as text (`part_price` became TEXT and had to be cast back), `SELECT DISTINCT` hiding an assumption about one technician per job, and a one-row update taking 46 ms because commit cost dominates. I also noticed that `part` has 10 rows, not 40, because the generator's `k` only runs 1 to 10.
+- **The memo.** I wrote a memo to Yasmin Kaya that recommends 3NF main tables plus a scheduled rebuild of the report table, and no index on it.
 
-**Where did you struggle? What was the root cause?**
+## 5. How I Verified AI Suggestions
+[fill in: what I checked myself, and anything an LLM got wrong or vague in this module]
 
-Mostly my new Windows setup, not SQL: `sqlite3` was not on PATH in new terminals, I ran commands in the wrong folder (a second clone of the repo existed), I pasted SQL into PowerShell instead of the sqlite shell, and `Set-Content -Encoding utf8` added a hidden BOM that broke the first line of my scripts. Root cause: I did not check which folder and which prompt (PowerShell vs. sqlite) I was in.
+## 6. Interaction with Peers & Instructors
+I worked with my pod members Smit and Chengpu, and we helped each other. [fill in: how we handled the gate questions, whether I read the memo aloud, and any feedback I got]
 
-## Exploration and show stoppers
+## 7. Help & Extra Work
+- **Who helped me / whom I helped:** My pod members Smit and Chengpu and I helped each other.
+- **Extra implementation:** I wrote the SQL scripts for each round (`01_flat5.sql` to `08b_staleness.sql`) and a DuckDB script (`09_duckdb.py`), and I ran the report benchmark both with and without the index (`benchmark_noindex.txt`, `plans_noindex.txt`). I also tested what happens when the denormalized copy goes stale (`08_staleness.sql`, `08b_staleness.sql`), and I kept the plans, timings, memo and curiosities in `Module05/normalization-notes.md`.
+- **Feedback on the module:** I wrote format feedback: what worked (short rounds, gate questions), what was confusing (my numbers did not match the module's), what was missing (Windows setup notes) and one change I would make (say up front that a negative benchmark result is fine).
 
-**Was there any good or fun "struggling" or exploration? Anything where you should reach out to peers or instructors?**
+## 8. Link to Module 6a
+The report table from this module is the one that outgrew SQLite in Module 6a. There I moved it to Parquet and DuckDB and measured the dashboard query about 78× faster.
 
-The index experiment was the fun part: the module predicted the denormalized query should win, my numbers said otherwise, and finding out why (index walk plus row fetches) was more interesting than a plain speedup. I also found that the module's expected 3,500 result rows is 350 in my run (50 machines x 7 technicians), which is worth raising in `#sql-questions`.
+---
 
-## Interaction with peers and instructors
-
-**Who worked with, what did you learn from them, and what did you give back?**
-
-[write this yourself: who you showed your diagrams, anomaly statements, plans and memo to for the gates, what their "what if" question was, and what you gave back]
-
-## How did you verify AI suggestions?
-
-**What did you ask an AI, and how did you check the answer against a datasheet, a measurement, a packet capture, or a live test? Where was it wrong?**
-
-I used an AI to get step-by-step commands for running the module in VS Code on Windows. I verified everything by running it and reading the output. It was wrong several times: `.once -a` is not a valid option in my SQLite (3.54.1), `utf8NoBOM` is not valid in Windows PowerShell 5.1, and the expected 3,500 rows from the module text did not match the real 350. Each time the error message or the data showed the problem, and I fixed the command or the claim.
-
-## Help and extra work
-
-**Who helped you, and was it valuable? Who did you help? Did you present, implement, make a PR, or fix something crucial for the class?**
-
-[write this yourself: anyone you helped (for example with SQLite or PowerShell setup) and any feedback you gave on the new round format]
+[← Back to Portfolio Overview](../README.md) | [Module 5](../Module05/README.md)

@@ -1,12 +1,46 @@
-**What I did:** I built an SQLite edge database for machine telemetry and made the database itself enforce the rules: constraints and `STRICT` tables, a generated column, UPSERT for replay-safe ingestion, triggers for alarms and auditing, and read-only access control without a server.
+# Reflection 04: Module 04 — Data Integrity, Constraints & Edge Triggers
 
-**What I learned:**
-- Integrity has three layers (entity, referential, semantic), and I saw each one reject bad data with its own error message.
-- `CHECK` lets NULL through, so `NOT NULL` is a separate job. Constraints also only block impossible values: 400 degC on an 80 degC machine passes everything.
-- Foreign keys are off by default in SQLite and must be switched on in every connection.
-- Timing matters for triggers. In my experiment a `BEFORE INSERT` alarm trigger created a duplicate alarm when a reading was replayed through the UPSERT, while `AFTER INSERT` did not. That is why `AFTER` was the right choice here.
-- A trigger costs time: about 25% more on a 10,000-row ingest in my measurement, though one run was an outlier.
+[← Back to Portfolio Overview](../README.md) | [Module 04 Overview](../Module04/README.md)
 
-**What was hard:** Working in Windows PowerShell, because the module's commands are written for bash (heredocs, `chmod`). I had to translate them, for example using the `IsReadOnly` attribute instead of `chmod 444`.
+**Topic:** Module 4 — making the database refuse bad data (`STRICT` tables, `CHECK`, foreign key and `UNIQUE` constraints, a generated column, `UPSERT` ingestion, triggers, and access control without a server)
 
-**What I would do differently / next steps:** Run the benchmark more times to smooth out the outlier, and add per-sensor limits to catch plausible but wrong values.
+---
+
+## 1. Key Take-Aways & Advice
+- **Integrity has three layers, and I saw each one reject bad data.** Entity (`UNIQUE constraint failed`), referential (`FOREIGN KEY constraint failed`) and semantic (`CHECK constraint failed`, and `cannot store TEXT value in REAL column` from `STRICT`), each with its own error message.
+- **Constraints block the impossible, not the unlikely.** `CHECK` lets NULL through, so `NOT NULL` is a separate job. And 400 degC on an 80 degC machine passes every constraint, so catching it needs per-sensor limits or a trigger.
+- **Foreign keys are off by default in SQLite.** They only worked because `PRAGMA foreign_keys = ON` was set in that connection, so it has to be set on every new connection.
+- **Design for replay from day one.** A unique index on `(sensor_id, ts)` plus `INSERT ... ON CONFLICT DO UPDATE` made `ingest.py` idempotent: running it twice on the same file left `rows in reading: 3` both times, and a replayed reading updated its value (41.5 to 41.7) without creating a duplicate.
+- **Advice:** Always try to break a constraint with a bad insert before you trust it, and choose trigger timing deliberately (see below).
+
+## 2. What Was Good?
+- **Seeing the database say no.** Out-of-range temperatures (9000), text in a `REAL` column (`'hot'`), a missing sensor (99) and a duplicate sensor each produced an exact error, which made abstract schema rules concrete.
+- **The generated column.** `energy_j = value * interval_s` is computed by the database, so no application can compute it wrongly (41.5 × 1 s = 41.5).
+- **Triggers without application code.** A vibration reading of 2.7 created an alarm row, and updating it to 1.4 created an audit row with the old value (2.7), the new value (1.4) and a timestamp, with no application code involved.
+- **Measuring the cost.** The alarm trigger added about 25% on average to 10,000 inserts (0.140 s with the trigger vs 0.113 s without), though one run was an outlier, so I treat the number as indicative.
+
+## 3. What Was Difficult & Where I Struggled
+- **Bash commands in Windows PowerShell.** The module's commands are written for bash (heredocs, `chmod`), so I had to translate them. For example, I used the `IsReadOnly` attribute (`Set-ItemProperty ... -Name IsReadOnly -Value $true`) instead of `chmod 444`, and I unlocked the file again afterwards.
+- **Telling a constraint from a trigger.** It took me a while to see that constraints reject impossible values while triggers react to valid ones (alarms, audit), and that each belongs in the database for a different reason.
+
+## 4. Good / Fun Struggling & Exploration
+- **Breaking my own trigger (stretcher).** In my experiment a `BEFORE INSERT` alarm trigger created a duplicate alarm when a reading was replayed through the `UPSERT`, while `AFTER INSERT` did not. That showed me why `AFTER` is the right timing: alarm and audit rows should only describe changes that actually landed in the table.
+- **What does an unconstrained table accept?** In Task A the plain table accepted all five junk rows (including an infinite value from `'1e999'`), and the constrained twin rejected most of them, which is the clearest way I found to see what a schema buys.
+
+## 5. How I Verified AI Suggestions
+I treated any LLM-written SQL as a draft. I checked constraints by actively trying to break them, and I checked the `UPSERT` by running the ingest twice and comparing the row counts. [fill in: one thing an LLM got wrong or vague in this module, if any]
+
+## 6. Interaction with Peers & Instructors
+[fill in: how my pod worked on Tasks A and B, for example what we discussed about `NULL` and `CHECK`, and any feedback I got from the instructor]
+
+## 7. Help & Extra Work
+- **Who helped me / whom I helped:** [fill in]
+- **Extra implementation:** I kept scripts and raw outputs for every task in `Module04/` (`setup.sql`, `ingest.py`, `bench.py`, the `task*-output.txt` files and [`integrity-notes.md`](../Module04/integrity-notes.md)), so the whole database can be rebuilt from the scripts alone.
+
+## 8. What I Would Do Differently / Next Steps
+- Run the trigger benchmark more times to smooth out the outlier.
+- Add per-sensor limits, so plausible but wrong values (like 400 degC on an 80 degC machine) are caught too.
+
+---
+
+[← Back to Portfolio Overview](../README.md) | [Module 4](../Module04/README.md)

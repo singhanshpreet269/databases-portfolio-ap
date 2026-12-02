@@ -1,5 +1,7 @@
 # Reflection 01
 
+[← Back to Portfolio Overview](../README.md)
+
 ## Take-away
 A database does not always need a server. For small, local data, a single SQLite file is simpler, cheaper and has fewer things that can break. My 172,800 simulated readings fit in a 10.5 MB file, with no administrator and no monthly bill.
 
@@ -22,15 +24,4 @@ We formed our pod by comparing skills and expectations, and we discussed the emb
 ## How did you verify AI suggestions?
 I asked an LLM for a query that returns the average spindle load per machine for overnight readings. I did not trust the answer. I did three checks:
 
-1. **Run it:** it executed without errors.
-2. **Profile it:** `EXPLAIN QUERY PLAN` showed `SCAN readings`, a full table scan of all 172,800 rows.
-3. **Break it:** I compared it with a sloppy `LIKE '%18%'` version and a whole-night version, and counted the rows each one used.
-
-**What it got right:** the query structure (`GROUP BY`, `AVG`, `ORDER BY ... DESC`) and the time filter on my text timestamps.
-**What it got wrong:** "overnight" crosses midnight, but the query only kept readings after 18:00, so it used 43,200 of the 86,400 overnight rows. The machine ranking changed because of this. The `LIKE` version was worse (18,102 rows), since it matched "18" in minutes and seconds too.
-**How I checked:** by comparing row counts and results in Python, not by trusting how correct the query looked.
-
-Details: [llm-sql-verification.md](../Module01/llm-sql-verification.md)
-
-## Help and extra work
-I helped other pod meme,bers set up GitHub and VS Code, including cloning their own repository from the template instead of the template itself. [Add who helped you and whether it was useful.]
+1. **Run it:**
