@@ -20,7 +20,53 @@ Candidate key of the flat table: `(job_id, part_no)`
 Transitive dependency: `job_id → machine_id → site` (breaks 3NF).
 Partial dependency: `part_no → part_price` on the composite key (breaks 2NF).
 
-ER sketches: *(add photo/Mermaid: flat table vs. machine – job – job_part – part)* **(still to do)**
+### ER sketches
+
+**Diagram A: the flat table (everything tangled in one place)**
+
+```text
++---------------------------------------------------+
+|                    flat5                          |
++---------------------------------------------------+
+| PK  job_id      (part of the key)                 |
+| PK  part_no     (part of the key)                 |
+|     machine_id  <- depends only on job_id         |
+|     site        <- depends on machine_id (transitive) |
+|     technician  <- depends only on job_id         |
+|     part_price  <- depends only on part_no        |
++---------------------------------------------------+
+```
+
+**Diagram B: the 3NF design (machine – job – job_part – part)**
+
+```mermaid
+erDiagram
+    machine ||--o{ job : "has"
+    job ||--o{ job_part : "uses"
+    part ||--o{ job_part : "is used in"
+    machine {
+        text machine_id PK
+        text site
+    }
+    job {
+        int job_id PK
+        text machine_id FK
+        text technician
+        text done_on
+    }
+    job_part {
+        int job_id PK, FK
+        text part_no PK, FK
+    }
+    part {
+        text part_no PK
+        real part_price
+    }
+```
+
+**Gate: which arrow disappears in the second diagram?** The transitive arrow `job_id → machine_id → site`. In the 3NF design `site` is reached only through `job.machine_id` to `machine.site`, so it is stored once per machine and can no longer disagree with itself. The partial arrow `part_no → part_price` also disappears from the line items: the price now lives only in `part`.
+
+**FD list proposed by an LLM:** [fill in: the list my LLM gave me, which arrows I accepted, and which ones I rejected as sample coincidences (the "observed only" rows above)]
 
 ---
 
@@ -49,6 +95,12 @@ The part only fits as a junk row with NULL `job_id`, `machine_id`, `site`, `tech
 DELETE FROM flat5 WHERE job_id = 1 AND part_no = 'P-0002';
 ```
 `P-0002` and its price 7.00 vanished from the database.
+
+**Why it matters (the gate question: "try to break one of my statements"):**
+- The update touched 3 redundant rows instead of 1 machine row. If only some of them are updated (for example, only one job), the table contradicts itself and no constraint can notice.
+- The insert anomaly shows that a catalogue part cannot exist without a job, unless the table is polluted with NULLs.
+- The delete anomaly shows that deleting a job can erase a fact (a part price) that has nothing to do with the job.
+- All three disappear in the 3NF design, because each fact has exactly one home.
 
 ---
 
@@ -93,6 +145,10 @@ Findings:
 4. Timings are noisy (A moved between 72 and 82 ms between runs); compare plans and ratios, not single numbers.
 5. The module says 3,500 result rows; the query returns 350 (50 machines × 7 technicians).
 
+**Which cost does denormalization actually remove?** Not the cost of reading rows: `report_jobpart` repeats `site`, `technician`, `part_price` and `done_on` on every line item, so each row is wider than a `job_part` row and the scan reads more data (the table is 2.7× bigger). What it removes is the per-row join lookups into `job`, `machine` and `part`. When those tables are tiny and fully cached, as in my 200,000-row test, that saving is small, and a non-covering index can even make the denormalized table slower than the join.
+
+**Gate: same plan?** No. Both plans end with `USE TEMP B-TREE FOR GROUP BY`, because no index delivers the rows in group order. But B with the index chose `SCAN report_jobpart USING INDEX ix_report_machine`, an index that does not cover `done_on` and `part_price`, so every index entry led to a lookup in the table. Without the index, B did one plain `SCAN`.
+
 ---
 
 ## Round 5 – Price it
@@ -104,6 +160,8 @@ Findings:
 
 - Storage ratio ≈ 2.7×. `dbstat` was filtered by table name, so the normalized total excludes automatic key indexes (slightly understated).
 - Update timings (46 ms vs 71 ms) are dominated by commit cost, so the **rows touched (1 vs 4,000)** is the number that scales.
+
+**Why dropping the index sped the query up:** `ix_report_machine` only contains `machine_id`, so SQLite walked the whole index and then did a table lookup for 200,000 rows to get `technician`, `done_on` and `part_price`. Without it, SQLite reads the table once in order, which was about 46 % faster (99 → 53 ms).
 
 ### Staleness demo (`staleness.md`)
 1. Both designs agree.
@@ -118,6 +176,10 @@ Findings:
 Hi Yasmin,
 
 I suggest we keep the main tables in 3NF, so each fact is stored once, and build a separate report table just for the dashboard. In my test with 200,000 rows, the dashboard query took about 53 ms on the report table. The four-table join took about 72 to 82 ms, so the report table is faster, but only a little. The joins are cheap here because the small tables fit in memory. The cost is on changes: when one machine moves to a new site, 3NF changes 1 row, but the report table changes 4,000 rows. The report table is also about 2.7 times bigger (10.8 MB against 4.0 MB). To stop the report from showing old data, I would rebuild it on a schedule, because site changes are rare. A trigger would keep it always current, but every change would then cost 4,000 row updates. I would not put an index on the report table, because it made my query slower (99 ms against 53 ms).
+
+**"What if…" rehearsals (answer without notes):**
+- *What if a machine moves sites several times a day?* Then a scheduled rebuild would be stale for too long, and I would switch to the trigger and accept 4,000 row updates per move. For a rare move, the scheduled rebuild is cheaper.
+- *What if the report table grows to millions of rows?* Then the join savings would matter more, and I would measure again with a covering index, instead of assuming my 200,000-row result still holds.
 
 Gate: read aloud to a neighbour and answer one "what if" question without notes. **(tick when done)**
 
@@ -155,6 +217,8 @@ Same dashboard query (350 rows, total 722610.0 on every run) in DuckDB via Pytho
 
 In DuckDB the join is about as fast as the denormalized table (12.5 vs 11.8 ms, within noise), so a columnar, vectorized engine removes the *read-side* reason to denormalize. It does not remove the write cost (4,000 rows per site change) or the 2.7× storage. Caveats: 200,000 rows in memory, load time not included, noisy timings, and the first run was slower (up to ~23 ms).
 
+**Bridge to Module 6a:** the report table from this module is the one I moved to Parquet and DuckDB in 6a, where the dashboard query went from 1378 ms to 18 ms on 2,000,000 rows.
+
 ---
 
 ## Evidence checklist
@@ -163,4 +227,5 @@ In DuckDB the join is about as fast as the denormalized table (12.5 vs 11.8 ms, 
 - [x] outputs: `benchmark.txt`, `benchmark_noindex.txt`, `plans.txt`, `plans_noindex.txt`, `price.txt`, `staleness.md`
 - [x] (Stretcher) `09_duckdb.py`, `duckdb.txt`
 - [x] Round 7 harvest and format feedback written
-- [ ] ER sketches · [ ] memo read aloud · [ ] harvest swapped with a neighbour · [ ] `Reflections/ref05.md` (two sections still to fill)
+- [x] ER sketches
+- [ ] FD list from an LLM (fill in Round 1) · [ ] memo read aloud · [ ] harvest swapped with a neighbour
