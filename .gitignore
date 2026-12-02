@@ -13,3 +13,4 @@ Module06a/*.csv
 Module06a/*.parquet
 Module05/normalize.db
 .venv/
+Module06b/sessions*
