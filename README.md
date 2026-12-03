@@ -1,4 +1,4 @@
-# Databases: Personal Learning Portfolio
+# # Databases: Personal Learning Portfolio
 
 **Anshpreet Singh**
 B.Eng. Industrial Engineering | Hochschule Bielefeld (HSBI)
@@ -96,7 +96,9 @@ My team builds the Warehouse Inventory and Order Fulfilment System in the shared
 | Benchmark | Chanbopha Rin |
 | Interface and demo | Ian Okach |
 
-My part is integrity and transactions: the order lifecycle (created, allocated, picked, packed, shipped), `UPSERT` against duplicated movements, and triggers. The team repository holds the team deliverables, and this portfolio holds my own reflections and measurements.
+**Team repository:** [github.com/shelfwise-medical/shelfwise-db](https://github.com/shelfwise-medical/shelfwise-db)
+
+ShelfWise Medical is a warehouse inventory and order fulfilment system, and the team repository holds the shared deliverables. My part is integrity and transactions: the order lifecycle (created, allocated, picked, packed, shipped), `UPSERT` against duplicated movements, and triggers. My Sprint 1 deliverable there, `integrity/order-rules.md`, sets out the rules the database itself enforces, such as valid status changes, no negative stock and replay-safe stock movements. This portfolio holds my own reflections and measurements, and the team repository holds the team work.
 
 ## Tools
 
