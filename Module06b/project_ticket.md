@@ -1,0 +1,14 @@
+# Module 06b — Final Project Ticket Candidates (Session 8 Kickoff)
+
+## Candidate 1 (Primary): Predictive Maintenance & Calibration Triage for CNC & Injection-Molding Lines
+**Anke Reuter (Maintenance Lead at Kortmann's Gütersloh plant)** needs to decide which CNC and injection-molding machines require preventive servicing before an unscheduled spindle or nozzle failure halts a production shift, rather than discovering overdue calibration only after scrap rates spike. The first query the database must answer is: *"Which active machines at `site = 'guetersloh'` have either passed their vendor-recommended `calibrated` due window or exceeded 1,500 operating hours since their last logged service, ranked by cumulative unplanned fault count over the past 30 days?"* The data will combine normalized relational machine/maintenance tables (`machine`, `service_event`) with a validated `JSON` vendor-metadata column (`CHECK (json_valid(meta))` + expression index on `$.calibrated`), seeded reproducibly via a deterministic Python generator (`seed=42`) producing 50 machines, 24 months of 30-second telemetry aggregates, and sparse vendor firmware/calibration records.
+
+---
+
+## Candidate 2: Shift-Level Scrap & Energy Cost Attribution for Production Planning
+**Lukas Weber (Shift Production Planner at Kortmann)** needs to decide how to reallocate high-tolerance aluminum jobs across shifts and machine cells when scrap rates and power draw drift above target, instead of relying on end-of-month plant averages that hide which machine-operator-material combination caused the loss. The first query the database must answer is: *"For each machine and shift over the last 90 days, what is the total good-part yield, scrap percentage, and energy cost per good part (`kWh / good_parts`), filtered to jobs where scrap exceeded 3%?"* The data will be generated reproducibly in Python (`seed=42`) into a `STRICT` SQLite operational database (`job`, `job_part`, `shift_log`, `energy_meter`) paired with an automated ZSTD Parquet export (`refresh.py`) for fast multi-quarter DuckDB rollups.
+
+---
+
+## Candidate 3: Parcel Hub Conveyance & Gate Bottleneck Tracking (Logistics Operations)
+**The Night-Shift Hub Supervisor at a regional parcel sorting depot (Herford/Bielefeld corridor)** needs to decide when to open overflow sorting chutes and reassign loading staff between 18:00 and 22:00 before conveyor jams delay outbound linehaul departures. The first query the database must answer is: *"In 15-minute rolling windows between 18:00 and 22:00 over the past 14 operating nights, which scanner gates exceeded 90% belt capacity or logged more than 5 jam/re-scan events per 1,000 parcels?"* The data source will be a reproducible Python event simulator (`seed=42`) generating realistic scan timestamps, gate IDs, parcel weights, and fault codes into an idempotent `UPSERT`-protected SQLite ingest store backed by a DuckDB/Parquet shift-analytics snapshot.
