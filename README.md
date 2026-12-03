@@ -6,7 +6,7 @@ Winter Semester 2026/27
 
 This repository is my individual learning portfolio for the HSBI Databases module. There are no exams: each module has learning goals, and I show that I reached them with reproducible SQL and Python scripts, query plans, my own measurements and short reflections. I used an AI assistant (Claude) to help draft notes and code, and I check every claim against my own execution results. Coursework evidence is not represented as instructor grading.
 
-Last updated: 2 December 2026. Modules 1 to 6a are documented below. Module 6b is nearly complete (see its status), and the final project work is in the team repository.
+Last updated: 3 December 2026. Modules 1 to 6a are documented below. Module 6b is nearly complete (see its status), and the final project work is in the team repository.
 
 Quick navigation: [Course modules](#course-modules-and-evidence) · [Highlights](#highlights) · [Reproduction instructions](#quick-start-rebuild-everything) · [Pod and team](#pod-and-collaboration) · [Final project](#final-project-shelfwise-medical)
 
@@ -18,7 +18,7 @@ My personal profile and expectations are [here](Module01/README.md#task-personal
 |---|---|---|
 | Module 1: Introduction and Local-First Foundations | [Module 1](Module01/README.md), [Reflection 1](Reflections/ref01.md) | Complete: 172,800 simulated readings loaded into SQLite, plus a verified LLM-generated query |
 | Module 2: Data Contracts and Legacy Schemas | [Module 2](Module02/README.md), [Reflection 2](Reflections/ref02.md) | Complete: legacy schema audited, five integrity defects proved, Pydantic and SQLAlchemy contract |
-| Module 3: LLM-Assisted SQL, Profiling and Security | [Module 3](Module03/README.md), [Reflection 3](Reflections/ref03.md) | Warehouse tasks executed: query plans, index benchmark, SQL injection demo. [Update if anything is still open, for example Task C] |
+| Module 3: LLM-Assisted SQL, Profiling and Security | [Module 3](Module03/README.md), [Reflection 3](Reflections/ref03.md) | Complete: query plans, index benchmark, SQL injection demo, advanced SQL checks and the pod comparison (Task C) |
 | Module 4: Data Integrity, Constraints and Edge Triggers | [Module 4](Module04/README.md), [Reflection 4](Reflections/ref04.md) | Complete: constraints, idempotent `UPSERT`, triggers and access control, with measured trigger cost |
 | Module 5: Normalization vs. Denormalization | [Module 5 notes](Module05/normalization-notes.md), [Reflection 5](Reflections/ref05.md) | Technical rounds and DuckDB stretcher done. Still open: memo read aloud and harvest swap with a neighbour |
 | Module 6a: The Analytical Engine (DuckDB) | [Module 6a notes](Module06a/duckdb-notes.md), [Reflection 6a](Reflections/ref06a.md) | Complete: Parquet move, race, plan, boundary, memo, zstd copy, scripted refresh |
@@ -30,7 +30,7 @@ My personal profile and expectations are [here](Module01/README.md#task-personal
 
 **Module 2.** Audited a legacy maintenance database and proved five integrity defects with queries. A join on a comma-separated `parts_used` column reported success while silently losing every multi-part job. The corrected schema is a Pydantic and SQLAlchemy contract.
 
-**Module 3.** Built a warehouse database (60,000 orders, 240,000 order lines) and benchmarked three indexes. One index made the dashboard about 10× slower, and another made a `product_id` lookup about 150× faster. I also reproduced a SQL injection that leaked all 2,000 customers and fixed it with bound parameters.
+**Module 3.** Built a warehouse database (60,000 orders, 240,000 order lines) and benchmarked three indexes. One index made the dashboard roughly 8 to 10× slower, and another made a `product_id` lookup more than 10× faster. I also reproduced a SQL injection that leaked all 2,000 customers and fixed it with bound parameters.
 
 **Module 4.** Showed `STRICT`, `CHECK`, `UNIQUE` and foreign key rejections with exact error messages. Running the `UPSERT` ingest twice left the row count unchanged, and the alarm trigger cost about 25% on 10,000 inserts.
 
@@ -50,8 +50,8 @@ My personal profile and expectations are [here](Module01/README.md#task-personal
 You need [uv](https://docs.astral.sh/uv/) and Git. Run these at the repo root:
 
 ```bash
-git clone https://github.com/[your-username]/databases-portfolio.git
-cd databases-portfolio
+git clone https://github.com/singhanshpreet269/databases-portfolio-ap.git
+cd databases-portfolio-ap
 uv sync                                         # installs the pinned Python and libraries
 uv run uv-check.py                              # checks the environment
 uv run python Module01/generate_telemetry.py    # creates the simulated data (CSV)
@@ -73,12 +73,14 @@ uv run python Module06a/refresh.py --check      # verify the Parquet copy
 
 ## Pod and collaboration
 
-My pod:
-- [Samuel Beza](https://github.com/beza-brandt/Sem3-Database-Portfolio)
-- [Smit Pareshbhai Vekariya](https://github.com/[username]/[repo])
-- [Chengpu Li](https://github.com/chengpuli-sketch/databases-portfolio)
+| Name | Student ID | Portfolio |
+|---|---|---|
+| Anshpreet Singh (me) | 50232543 | [databases-portfolio-ap](https://github.com/singhanshpreet269/databases-portfolio-ap) |
+| Samuel Beza | 5000452804 | [Sem3-Database-Portfolio](https://github.com/beza-brandt/Sem3-Database-Portfolio) |
+| Smit Pareshbhai Vekariya | 50217696 | [databases-portfolio](https://github.com/smitvekariyaa-code/databases-portfolio) |
+| Chengpu Li | 50235630 | [databases-portfolio](https://github.com/chengpuli-sketch/databases-portfolio) |
 
-Smit, Chengpu and I helped each other during the modules. In Module 6b, Shruti helped me through the shared-server session. [Add cross-pod exchanges and what came out of them once they are done.]
+Smit, Chengpu and I helped each other during the modules. Levis also helped me in Module 2, and in Module 6b our student assistant Shruti helped me through the shared-server session. In Module 3 I compared my Plan Safari results with a neighbouring Task Pod (our conclusions matched) and read Roberto's Module 3 notes for a broader view of the index trade-offs.
 
 ## Final project: ShelfWise Medical
 
