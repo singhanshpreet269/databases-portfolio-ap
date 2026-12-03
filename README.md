@@ -1,4 +1,4 @@
-# # Databases: Personal Learning Portfolio
+# Databases: Personal Learning Portfolio
 
 **Anshpreet Singh**
 B.Eng. Industrial Engineering | Hochschule Bielefeld (HSBI)
