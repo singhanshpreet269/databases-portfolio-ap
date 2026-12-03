@@ -20,10 +20,18 @@ This folder holds one reflection per class session, named `ref01.md` to `refnn.m
 |---|---|---|---|
 | 1 | Introduction and local-first foundations | A small local dataset does not need a server: 172,800 readings fit in a 10.5 MB SQLite file | [ref01.md](ref01.md) |
 | 2 | Data contracts and legacy schemas | Prove schema defects with queries, and write the rules as a contract that code can enforce | [ref02.md](ref02.md) |
-| 3 | LLM-assisted SQL, profiling and security | [add one line when the reflection is finished] | [ref03.md](ref03.md) |
+| 3 | LLM-assisted SQL, profiling and security | A query that runs and returns a plausible number is not evidence: the plan, the edge cases and an index benchmark are | [ref03.md](ref03.md) |
+| 4 | Data integrity, constraints and edge triggers | Let the database refuse bad data: constraints block the impossible, `UPSERT` makes replays safe, and `AFTER` triggers are the safer default | [ref04.md](ref04.md) |
+| 5 | Normalization vs. denormalization | Denormalizing moves cost from reads to writes and storage (about 2.7× the space, 4,000 rows per site update), and an index can make a query slower | [ref05.md](ref05.md) |
+| 6a | The analytical engine (DuckDB) | The right engine depends on the workload: DuckDB was 78× faster on the report, but SQLite was about 2,500× faster on single-row inserts | [ref06a.md](ref06a.md) |
+| 6b | Polyglot persistence and the decision | Match the engine to the access pattern and back it with a measurement; an expression index only works on the exact expression | [ref06b.md](ref06b.md) |
+| 7 | Final project: ShelfWise Medical, Sprint 1 | The database has to refuse to ship what is not safe to ship, and each rule needs a mechanism and a test | [ref07.md](ref07.md) |
 
 ## Recurring themes
 
-- **Measure first, then decide:** numbers (row counts, file size, query plans) beat assumptions.
+- **Measure first, then decide:** numbers (row counts, file size, query plans, timings) beat assumptions.
 - **Verify before you trust:** this applies to AI-written SQL as much as to an old schema that "just works".
+- **Check the copy:** a Parquet file or a report table is only trusted after row counts and totals match the source.
+- **Match the engine to the workload:** SQLite for single-row writes, DuckDB and Parquet for report scans, and a server only when a measured requirement demands it.
+- **Let the database enforce the rules:** constraints, `UPSERT` and triggers keep bad data out, so no application can forget.
 - **Explaining helps learning:** helping pod mates with the tools and the ER diagram made me understand the material better myself.
