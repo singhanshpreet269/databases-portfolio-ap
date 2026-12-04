@@ -1,6 +1,6 @@
 # Module04: Data Integrity, Constraints & Edge Triggers
 
-[← Back to Portfolio Overview](../README.md) | [Module 04 Reflection (`ref04.md`)](../Reflections/ref04.md)
+[← Back to Portfolio Overview](../README.md) | [Module 04 Reflection (`ref04.md`)](../Reflections/ref04.md) | [Evidence (`evidence.md`)](evidence.md)
 
 Part of my Databases portfolio (HSBI). This module makes an SQLite "edge" database enforce its own rules, so bad data is refused, alarms are raised and changes are audited without any server or application code.
 
@@ -18,20 +18,20 @@ Part of my Databases portfolio (HSBI). This module makes an SQLite "edge" databa
 
 | Topic | What I did |
 |---|---|
-| Constraints | `STRICT` tables with `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK` and `FOREIGN KEY` |
+| Constraints | `STRICT` tables with `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK` and `FOREIGN KEY` ([`setup.sql`](setup.sql)) |
 | Generated column | `energy_j = value * interval_s`, computed by the database |
-| UPSERT | Replay-safe ingestion with `ON CONFLICT ... DO UPDATE`, plus a Python ingest script |
-| Triggers | An alarm trigger for vibration above 2.0 mm/s and an audit trigger for value changes |
+| UPSERT | Replay-safe ingestion with `ON CONFLICT ... DO UPDATE`, plus a Python ingest script ([`ingest.py`](ingest.py), [`readings.csv`](readings.csv)) |
+| Triggers | An alarm trigger for vibration above 2.0 mm/s and an audit trigger for value changes ([`triggers.sql`](triggers.sql)) |
 | Access control | A view, a read-only connection and a read-only file instead of `GRANT` |
 | Stretcher | `BEFORE` vs `AFTER` trigger comparison |
 
 ## Key findings
 
 - An unconstrained table accepted every junk row, including text in a REAL column and `'1e999'` stored as infinity.
-- Each integrity layer rejected bad data with its own error: entity (`UNIQUE`), referential (`FOREIGN KEY`) and semantic (`CHECK`, `STRICT`).
+- Each integrity layer rejected bad data with its own error: entity (`UNIQUE`), referential (`FOREIGN KEY`) and semantic (`CHECK`, `STRICT`). Errors are collected in [`error-log.md`](error-log.md).
 - `CHECK` lets NULL through, and a plausible but wrong value (400 degC on an 80 degC machine) passes every constraint. A `CHECK` passes when its condition is true **or** unknown (NULL), so it needs `NOT NULL` next to it.
 - The UPSERT kept the row count at 3 after running the ingest script twice on the same file, so a network retry cannot create duplicate readings.
-- The alarm trigger added about 25% to a 10,000-row ingest in my measurement (one run was an outlier).
+- The alarm trigger added about 25% to a 10,000-row ingest in my measurement (one run was an outlier). See [`bench.py`](bench.py) and [`bench-output.txt`](bench-output.txt).
 - With a `BEFORE INSERT` alarm trigger, a replayed reading created a duplicate alarm; with `AFTER INSERT` it did not. `AFTER INSERT` is the safer default, because it only runs once the row has passed every constraint.
 
 ## Access control without a server
@@ -40,20 +40,22 @@ A server database such as PostgreSQL has users and roles, and `GRANT` / `REVOKE`
 
 ## Pod study
 
-I worked through the integrity layers with my pod, Smit, Chengpu Li and Sam Beza. We compared an unconstrained table with a constrained `STRICT` schema and discussed how `CHECK` treats NULL. The notes are in `integrity-notes.md`.
+I worked through the integrity layers with my pod, Smit, Chengpu Li and Sam Beza. We compared an unconstrained table with a constrained `STRICT` schema and discussed how `CHECK` treats NULL. The notes are in [`integrity-notes.md`](integrity-notes.md).
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `evidence.md` | Full portfolio evidence for Tasks A to 5 |
-| `setup.sql` | Creates `sensor` and `reading` |
-| `task1.sql`, `task2.sql`, `task3.sql`, `task5.sql` | Statements for each task |
-| `ingest.py`, `readings.csv` | UPSERT-based ingestion script and test data |
-| `bench.py` | Trigger cost benchmark |
-| `*-output.txt` | Raw terminal output for each task |
-| `integrity-notes.md` | Pod study notes |
-| `../Reflections/ref04.md` | Reflection for this module |
+| [`evidence.md`](evidence.md) | Full portfolio evidence for Tasks A to 5 |
+| [`setup.sql`](setup.sql) | Creates `sensor` and `reading` |
+| [`task1.sql`](task1.sql), [`task2.sql`](task2.sql), [`task3.sql`](task3.sql), [`task5.sql`](task5.sql) | Statements for each task |
+| [`triggers.sql`](triggers.sql) | Trigger definitions |
+| [`ingest.py`](ingest.py), [`readings.csv`](readings.csv) | UPSERT-based ingestion script and test data |
+| [`bench.py`](bench.py) | Trigger cost benchmark |
+| [`taskA-output.txt`](taskA-output.txt), [`task1-output.txt`](task1-output.txt), [`task2-output.txt`](task2-output.txt), [`task3-output.txt`](task3-output.txt), [`task4-output.txt`](task4-output.txt), [`task5-output.txt`](task5-output.txt), [`bench-output.txt`](bench-output.txt), [`triggers.txt`](triggers.txt) | Raw terminal output for each task |
+| [`error-log.md`](error-log.md) | Log of errors hit and how I fixed them |
+| [`integrity-notes.md`](integrity-notes.md) | Pod study notes |
+| [`../Reflections/ref04.md`](../Reflections/ref04.md) | Reflection for this module |
 
 The `.db` files are not committed. They are rebuilt from the scripts.
 
