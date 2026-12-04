@@ -1,10 +1,15 @@
+
 # Module 5 – Normalization vs. Denormalization (notes)
+
+[← Back to Portfolio Overview](../README.md) | [Reflection (`ref05.md`)](../Reflections/ref05.md)
 
 SQLite 3.54.1 · Windows / PowerShell · database: `Module05/normalize.db`
 
 ---
 
 ## Round 1 – Functional dependencies
+
+Script for the flat sample table: [`01_flat5.sql`](01_flat5.sql)
 
 Candidate key of the flat table: `(job_id, part_no)`
 
@@ -72,6 +77,8 @@ erDiagram
 
 ## Round 2 – Anomalies on `flat5`
 
+Write-up: [`round2.md`](round2.md)
+
 **Update anomaly**
 ```sql
 UPDATE flat5 SET site = 'Bielefeld' WHERE machine_id = 'cnc-01';   -- changes() = 3
@@ -106,6 +113,8 @@ DELETE FROM flat5 WHERE job_id = 1 AND part_no = 'P-0002';
 
 ## Round 3 – 3NF decomposition
 
+Scripts: [`02_build_flat.sql`](02_build_flat.sql), [`03_normalize.sql`](03_normalize.sql) · Build log: [`round3_build.md`](round3_build.md), [`round3_build.txt`](round3_build.txt) · Row counts: [`round3_counts.txt`](round3_counts.txt)
+
 | check | result |
 |---|---|
 | `flat_jobpart` rows | 200,000 |
@@ -122,7 +131,9 @@ DELETE FROM flat5 WHERE job_id = 1 AND part_no = 'P-0002';
 
 ## Round 4 – Race it
 
-Query: cost per machine and technician since 2026-03-01 (350 rows, total 722610.0 on both designs).
+Scripts: [`04_report.sql`](04_report.sql) (builds `report_jobpart`; log in [`report_build.md`](report_build.md) and [`report_build.txt`](report_build.txt)), [`05_benchmark.sql`](05_benchmark.sql), [`06_plans.sql`](06_plans.sql)
+
+Query: cost per machine and technician since 2026-03-01 (350 rows, total 722610.0 on both designs). Raw output: [`benchmark.txt`](benchmark.txt), [`benchmark_noindex.txt`](benchmark_noindex.txt)
 
 | Run | A normalized (4-way join) | B denormalized, with index | B denormalized, no index |
 |---|---|---|---|
@@ -133,7 +144,7 @@ Query: cost per machine and technician since 2026-03-01 (350 rows, total 722610.
 
 (A in the no-index run: 72.0 / 73.1 / 67.3 ms, median 72 ms.)
 
-Plans:
+Plans ([`plans.txt`](plans.txt), [`plans_noindex.txt`](plans_noindex.txt)):
 - A: `SCAN jp` → `SEARCH j/m/p` by primary key or auto-index → temp B-tree for GROUP BY
 - B with index: `SCAN report_jobpart USING INDEX ix_report_machine` → temp B-tree
 - B without index: plain `SCAN report_jobpart` → temp B-tree
@@ -153,6 +164,8 @@ Findings:
 
 ## Round 5 – Price it
 
+Script: [`07_price.sql`](07_price.sql) · Output: [`price.txt`](price.txt) · Table: [`price_table.md`](price_table.md)
+
 | Design | Dashboard query (ms) | Rows changed by one site update | Storage (KB) | Redundancy |
 |---|---|---|---|---|
 | Normalized (3NF) | 72–82 | 1 | 3,976 | none |
@@ -163,10 +176,12 @@ Findings:
 
 **Why dropping the index sped the query up:** `ix_report_machine` only contains `machine_id`, so SQLite walked the whole index and then did a table lookup for 200,000 rows to get `technician`, `done_on` and `part_price`. Without it, SQLite reads the table once in order, which was about 46 % faster (99 → 53 ms).
 
-### Staleness demo (`staleness.md`)
+### Staleness demo ([`staleness.md`](staleness.md))
+Scripts: [`08_staleness.sql`](08_staleness.sql), [`08a_reset.sql`](08a_reset.sql), [`08b_staleness.sql`](08b_staleness.sql)
+
 1. Both designs agree.
 2. After updating only `machine`: normalized says Hamburg, report still has the old site → stale.
-3. Fix A, scheduled rebuild (`04_report.sql`): both agree again.
+3. Fix A, scheduled rebuild ([`04_report.sql`](04_report.sql)): both agree again.
 4. Fix B, trigger on `machine`: one update propagates to all 4,000 report rows.
 
 ---
@@ -187,13 +202,13 @@ with levis group
 
 ## Round 7 – Harvest (curiosities)
 
-1. **Money stored as text.** `printf('%.2f', 5 + (k % 40))` makes `part_price` a TEXT column in `flat_jobpart`; the decomposition casts it back with `CAST(part_price AS REAL)`. Sorting or summing text prices would give wrong answers. *Source: `02_build_flat.sql`, `03_normalize.sql`.*
+1. **Money stored as text.** `printf('%.2f', 5 + (k % 40))` makes `part_price` a TEXT column in `flat_jobpart`; the decomposition casts it back with `CAST(part_price AS REAL)`. Sorting or summing text prices would give wrong answers. *Source: [`02_build_flat.sql`](02_build_flat.sql), [`03_normalize.sql`](03_normalize.sql).*
 2. **`SELECT DISTINCT` hides an assumption.** Building `job` with `DISTINCT job_id, machine_id, technician, done_on` assumes one technician and one machine per job; if that were false, the primary key on `job` would reject the insert. *Source: the module note, checked with the 20,000-row result.*
-3. **200,000 rows from a `CROSS JOIN`.** 20,000 jobs × 10 parts = 200,000 rows, and only 10 distinct parts occur (`part` has 10 rows, not 40) because `k` only runs 1–10. *Source: `03_normalize.sql` counts.*
-4. **An index made a query slower.** With `ix_report_machine` the plan was `SCAN ... USING INDEX` (~99 ms); without it a plain `SCAN` took ~53 ms. *Source: `plans.txt`, `plans_noindex.txt`, `benchmark.txt`, `benchmark_noindex.txt`.*
-5. **The module's 3,500 rows is 350 here.** The query groups by machine and technician: 50 machines × 7 technicians = 350, and the total 722610.0 matches. Open question: is 3,500 a typo in the module? *Source: `benchmark.txt`. Goes to `#sql-questions`.*
-6. **A tiny update took 46 ms.** One row should take well under a millisecond, so the time is mostly the commit to disk; the row counts (1 vs 4,000) say more than the timings. *Source: `price.txt`.*
-7. **`dbstat` leaves out some storage.** Filtering by table name skips the automatic primary-key indexes of the normalized tables, so 4.0 MB is slightly low. *Source: `07_price.sql`.*
+3. **200,000 rows from a `CROSS JOIN`.** 20,000 jobs × 10 parts = 200,000 rows, and only 10 distinct parts occur (`part` has 10 rows, not 40) because `k` only runs 1–10. *Source: [`03_normalize.sql`](03_normalize.sql) counts.*
+4. **An index made a query slower.** With `ix_report_machine` the plan was `SCAN ... USING INDEX` (~99 ms); without it a plain `SCAN` took ~53 ms. *Source: [`plans.txt`](plans.txt), [`plans_noindex.txt`](plans_noindex.txt), [`benchmark.txt`](benchmark.txt), [`benchmark_noindex.txt`](benchmark_noindex.txt).*
+5. **The module's 3,500 rows is 350 here.** The query groups by machine and technician: 50 machines × 7 technicians = 350, and the total 722610.0 matches. Open question: is 3,500 a typo in the module? *Source: [`benchmark.txt`](benchmark.txt). Goes to `#sql-questions`.*
+6. **A tiny update took 46 ms.** One row should take well under a millisecond, so the time is mostly the commit to disk; the row counts (1 vs 4,000) say more than the timings. *Source: [`price.txt`](price.txt).*
+7. **`dbstat` leaves out some storage.** Filtering by table name skips the automatic primary-key indexes of the normalized tables, so 4.0 MB is slightly low. *Source: [`07_price.sql`](07_price.sql).*
 8. **Windows PowerShell 5.1 adds a hidden BOM** with `Set-Content -Encoding utf8`, which broke `.timer off` on line 1 of my scripts. *Source: the parse error in my first benchmark run.*
 
 Swap with a neighbour: "I collected these, which did you find?" Anything neither of us can explain goes to `#sql-questions` with the module number (item 5 first).
@@ -207,6 +222,8 @@ Swap with a neighbour: "I collected these, which did you find?" Anything neither
 ---
 
 ## Stretcher – DuckDB
+
+Script: [`09_duckdb.py`](09_duckdb.py) · Output: [`duckdb.txt`](duckdb.txt)
 
 Same dashboard query (350 rows, total 722610.0 on every run) in DuckDB via Python (`09_duckdb.py`), tables copied from `normalize.db`, one warm-up run, three timed runs each:
 
@@ -222,10 +239,10 @@ In DuckDB the join is about as fast as the denormalized table (12.5 vs 11.8 ms, 
 ---
 
 ## Evidence checklist
-- [x] `02_build_flat.sql`, `03_normalize.sql` (+ row-count check)
-- [x] `04_report.sql`, `05_benchmark.sql`, `06_plans.sql`, `07_price.sql`, `08_staleness.sql`
-- [x] outputs: `benchmark.txt`, `benchmark_noindex.txt`, `plans.txt`, `plans_noindex.txt`, `price.txt`, `staleness.md`
-- [x] (Stretcher) `09_duckdb.py`, `duckdb.txt`
+- [x] [`02_build_flat.sql`](02_build_flat.sql), [`03_normalize.sql`](03_normalize.sql) (+ row-count check: [`round3_counts.txt`](round3_counts.txt))
+- [x] [`04_report.sql`](04_report.sql), [`05_benchmark.sql`](05_benchmark.sql), [`06_plans.sql`](06_plans.sql), [`07_price.sql`](07_price.sql), [`08_staleness.sql`](08_staleness.sql)
+- [x] outputs: [`benchmark.txt`](benchmark.txt), [`benchmark_noindex.txt`](benchmark_noindex.txt), [`plans.txt`](plans.txt), [`plans_noindex.txt`](plans_noindex.txt), [`price.txt`](price.txt), [`staleness.md`](staleness.md)
+- [x] (Stretcher) [`09_duckdb.py`](09_duckdb.py), [`duckdb.txt`](duckdb.txt)
 - [x] Round 7 harvest and format feedback written
 - [x] ER sketches
 - [x] FD list from an LLM (fill in Round 1) · [x] memo read aloud · [x] harvest swapped with a neighbour
