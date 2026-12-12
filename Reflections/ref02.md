@@ -15,7 +15,7 @@ A good schema writes its rules down and enforces them. That means primary keys, 
 
 ## What was good?
 
-- **Finding concrete defects with SQL.** I documented a job that refers to a machine that does not exist (job 3, `cnc-05`), a duplicated part number, a date stored as `unknown`, a price comparison broken by text storage, and a comma-separated list of parts. The queries are in [integrity-audit.sql](../Module02/integrity-audit.sql) and the results in [integrity-findings.md](../Module02/integrity-findings.md).
+- **Finding concrete defects with SQL.** I documented a job that refers to a machine that does not exist (job 3, `cnc-05`), a duplicated part number, a date stored as `unknown`, a price comparison broken by text storage, and a comma-separated list of parts. The queries are in [defects.py](../Module02/defects.py), the results in [defects-results.txt](../Module02/defects-results.txt), and the audit in [er-audit.md](../Module02/er-audit.md).
 - **Seeing the contract reject bad data.** In a separate in-memory SQLite database, the corrected design rejected duplicates and invalid references on purpose-built bad inputs.
 - **More ER practice.** I worked through four extra ER scenarios and a small Machine–Sensor example for a one-to-many relationship.
 

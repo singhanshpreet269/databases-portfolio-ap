@@ -1,6 +1,6 @@
 # Reflection 05: Module 05 — Normalization, Denormalization & Reporting Trade-offs
 
-[← Back to Portfolio Overview](../README.md) | [Module 05 Overview](../Module05/README.md)
+[← Back to Portfolio Overview](../README.md) | [Module 5 Notes](../Module05/normalization-notes.md)
 
 **Topic:** Module 05 — functional dependencies, 1NF/2NF/3NF decomposition, anomalies, and the read/write trade-offs of a denormalized report table
 
@@ -44,4 +44,4 @@ The report table from this module is the one that outgrew SQLite in Module 6a. T
 
 ---
 
-[← Back to Portfolio Overview](../README.md) | [Module 5](../Module05/README.md)
+[← Back to Portfolio Overview](../README.md) | [Module 5 Notes](../Module05/normalization-notes.md)

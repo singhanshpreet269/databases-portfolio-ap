@@ -6,7 +6,7 @@ Winter Semester 2026/27
 
 This repository is my individual learning portfolio for the HSBI Databases module. There are no exams: each module has learning goals, and I show that I reached them with reproducible SQL and Python scripts, query plans, my own measurements and short reflections. I used an AI assistant (Claude) to help draft notes and code, and I check every claim against my own execution results. Coursework evidence is not represented as instructor grading.
 
-Last updated: 3 December 2026. Modules 1 to 6a are documented below. Module 6b is nearly complete (see its status), and the final project work is in the team repository.
+Last updated: 12 December 2026. Modules 1 to 6b and the final project (Module 7) are documented below. The team's code is in the team repository; my reflections on it are here.
 
 Quick navigation: [Course modules](#course-modules-and-evidence) · [Highlights](#highlights) · [Reproduction instructions](#quick-start-rebuild-everything) · [Pod and team](#pod-and-collaboration) · [Final project](#final-project-shelfwise-medical)
 
@@ -22,7 +22,8 @@ My personal profile and expectations are [here](Module01/README.md#task-personal
 | Module 4: Data Integrity, Constraints and Edge Triggers | [Module 4](Module04/README.md), [Reflection 4](Reflections/ref04.md) | Complete: constraints, idempotent `UPSERT`, triggers and access control, with measured trigger cost |
 | Module 5: Normalization vs. Denormalization | [Module 5 notes](Module05/normalization-notes.md), [Reflection 5](Reflections/ref05.md) | Technical rounds and DuckDB stretcher done. Still open: memo read aloud and harvest swap with a neighbour |
 | Module 6a: The Analytical Engine (DuckDB) | [Module 6a notes](Module06a/duckdb-notes.md), [Reflection 6a](Reflections/ref06a.md) | Complete: Parquet move, race, plan, boundary, memo, zstd copy, scripted refresh |
-| Module 6b: Polyglot Persistence and the Decision | [Module 6b notes](Module06b/notes.md), [Decision record](Module06b/decision-record.md), [Reflection 6b](Reflections/ref06b.md) | JSON, key-value and decision record done; shared-server session done. Still open: written server observations, pod swap and defence notes, project ticket |
+| Module 6b: Polyglot Persistence and the Decision | [Module 6b notes](Module06b/notes.md), [Decision record](Module06b/decision-record.md), [Reflection 6b](Reflections/ref06b.md) | Two-writer test, JSON column, key-value benchmark, decision record and project ticket done. Still open: pod swap and defence |
+| Module 7: Final project (ShelfWise Medical) | [Team repository](https://github.com/shelfwise-medical/shelfwise-db), [Reflection 7](Reflections/ref07.md) (one file per sprint: [7a](Reflections/ref07a.md), [7b](Reflections/ref07b.md), [7c](Reflections/ref07c.md)) | Complete: order lifecycle and stock integrity (T-10, T-11, T-29, T-30, T-36, T-37) merged with tests; report section and AI-log entry merged |
 
 ## Highlights
 
@@ -38,12 +39,14 @@ My personal profile and expectations are [here](Module01/README.md#task-personal
 
 **Module 6a.** Moved a 2,000,000-row report from SQLite to Parquet and DuckDB: 78× faster on the dashboard query, 61× on the monthly query, and a 47× smaller file (2.39 MB against 112.51 MB). SQLite was about 2,500× faster on 1,000 single-row inserts, so everything that writes stays in SQLite. `refresh.py --check` rebuilds the Parquet and compares row count and checksum (it exits with status 1 on a mismatch). Scheduled, monitored refresh is a proposed design, not a running service.
 
-**Module 6b.** Proved that a SQLite JSON expression index is used with `json_extract(meta, '$.vendor')` (`SEARCH`) but not with `meta ->> 'vendor'` (`SCAN`). A 20,000-key session benchmark gave shelve 9.25 s to write and SQLite 0.026 s, though the methods differed (one key at a time against one transaction). The decision record assigns each Kortmann workload to an engine with evidence.
+**Module 6b.** Proved that a SQLite JSON expression index is used with `json_extract(meta, '$.vendor')` (`SEARCH`) but not with `meta ->> 'vendor'` (`SCAN`). A 20,000-key session benchmark gave shelve 9.25 s to write and SQLite 0.026 s, though the methods differed (one key at a time against one transaction). The decision record assigns each Kortmann workload to an engine with evidence. A two-writer test showed SQLite refusing a second writer (`database is locked` after 279.7 ms) even on a different row.
+
+**Module 7 (final project).** In the ShelfWise Medical team I owned order integrity. My triggers refuse negative stock and invalid status changes, make picking all-or-nothing (an order moves to `picked` together with all its stock movements, or not at all, and never takes held or expired stock), and put stock back when a picked order is cancelled. The FEFO pick list query (first expiring, first out) uses bound parameters. Tests: 23/23 atomic picking, 26/26 cancellation, 29/29 reservation rule, 15/15 pick list.
 
 ## Next deliverables
 
-- Finish the Module 6b evidence: my observations from the shared-server session, the pod-swap defence notes, and the project ticket (five candidates drafted) for the final project kickoff.
-- Final project: Sprint 1 deliverable `integrity/order-rules.md` in the team repository.
+- Module 5 and 6b: the memo reading, harvest swap and pod-swap defence.
+- Final project: presentation at the table fair on 17 December 2026.
 
 ## Quick start: rebuild everything
 
@@ -92,13 +95,14 @@ My team builds the Warehouse Inventory and Order Fulfilment System in the shared
 | Data model | Erick Liebisch |
 | Data generator | Roberto Navia Guillen |
 | Queries and indexes | Smit Vekariya |
-| Integrity and transactions | Chengpu Li and me |
+| Integrity and transactions: order lifecycle | me (Pod 06 lead) |
+| Integrity and transactions: cold chain | Chengpu Li |
 | Benchmark | Chanbopha Rin |
 | Interface and demo | Ian Okach |
 
 **Team repository:** [github.com/shelfwise-medical/shelfwise-db](https://github.com/shelfwise-medical/shelfwise-db)
 
-ShelfWise Medical is a warehouse inventory and order fulfilment system, and the team repository holds the shared deliverables. My part is integrity and transactions: the order lifecycle (created, allocated, picked, packed, shipped), `UPSERT` against duplicated movements, and triggers. My Sprint 1 deliverable there, `integrity/order-rules.md`, sets out the rules the database itself enforces, such as valid status changes, no negative stock and replay-safe stock movements. This portfolio holds my own reflections and measurements, and the team repository holds the team work.
+ShelfWise Medical is a warehouse inventory and order fulfilment system, and the team repository holds the shared deliverables. My part is integrity and transactions: the order lifecycle (created, allocated, picked, packed, shipped), `UPSERT` against duplicated movements, and triggers. In Sprint 1 I wrote `integrity/order-rules.md`, the rules the database itself enforces. In Sprints 2 and 3 I built them as triggers and a query, each merged with its own test: no negative stock (T-10, PR #53), allowed status changes (T-11, PR #54), atomic picking (T-30, PR #99), cancellation that puts stock back (T-36, PR #100), the FEFO pick list (T-37, PR #101) and, with Smit, the reservation rule (T-29, PR #102 and #103). I also wrote the order-integrity part of the report and AI-log Entry 012 (PR #107). This portfolio holds my own reflections and measurements, and the team repository holds the team work.
 
 ## Tools
 
