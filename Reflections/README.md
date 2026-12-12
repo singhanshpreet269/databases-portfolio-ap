@@ -25,7 +25,10 @@ This folder holds one reflection per class session, named `ref01.md` to `refnn.m
 | 5 | Normalization vs. denormalization | Denormalizing moves cost from reads to writes and storage (about 2.7× the space, 4,000 rows per site update), and an index can make a query slower | [ref05.md](ref05.md) |
 | 6a | The analytical engine (DuckDB) | The right engine depends on the workload: DuckDB was 78× faster on the report, but SQLite was about 2,500× faster on single-row inserts | [ref06a.md](ref06a.md) |
 | 6b | Polyglot persistence and the decision | Match the engine to the access pattern and back it with a measurement; an expression index only works on the exact expression | [ref06b.md](ref06b.md) |
-| 7 | Final project: ShelfWise Medical, Sprint 1 | The database has to refuse to ship what is not safe to ship, and each rule needs a mechanism and a test | [ref07.md](ref07.md) |
+| 7 | Final project: ShelfWise Medical (overview) | The database has to refuse to ship what is not safe to ship: each rule written, enforced and proved by a test | [ref07.md](ref07.md) |
+| 7a | Final project, Sprint 1: rules on paper | A rule needs a mechanism; a reservation must stop counting once the stock is picked | [ref07a.md](ref07a.md) |
+| 7b | Final project, Sprint 2: first triggers | A correct trigger can still be slow: check its query plan on the full data | [ref07b.md](ref07b.md) |
+| 7c | Final project, Sprint 3: integrated and proved | Picking is all or nothing, cancellation balances the ledger, and FEFO is a query | [ref07c.md](ref07c.md) |
 
 ## Recurring themes
 

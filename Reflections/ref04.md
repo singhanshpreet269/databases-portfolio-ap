@@ -28,13 +28,13 @@
 - **What does an unconstrained table accept?** In Task A the plain table accepted all five junk rows (including an infinite value from `'1e999'`), and the constrained twin rejected most of them, which is the clearest way I found to see what a schema buys.
 
 ## 5. How I Verified AI Suggestions
-I treated any LLM-written SQL as a draft. I checked constraints by actively trying to break them, and I checked the `UPSERT` by running the ingest twice and comparing the row counts. [fill in: one thing an LLM got wrong or vague in this module, if any]
+I treated any LLM-written SQL as a draft. I checked constraints by actively trying to break them, and I checked the `UPSERT` by running the ingest twice and comparing the row counts. One point I did not take on trust was how `CHECK` treats `NULL`: a general description says `CHECK` rejects bad values, but my Task A run showed that a `NULL` metric value is accepted, because `NULL` makes the condition unknown, not false. Only `NOT NULL` blocks it.
 
 ## 6. Interaction with Peers & Instructors
-[fill in: how my pod worked on Tasks A and B, for example what we discussed about `NULL` and `CHECK`, and any feedback I got from the instructor]
+My pod (Smit, Chengpu and I) ran Task A on our own machines and compared the results, then discussed the constraints for Task B; the notes are in [`integrity-notes.md`](../Module04/integrity-notes.md). We agreed that `CHECK` with `NULL` values was the most counterintuitive constraint to get right.
 
 ## 7. Help & Extra Work
-- **Who helped me / whom I helped:** [fill in]
+- **Who helped me / whom I helped:** I worked with Smit and Chengpu from my pod, and we helped each other with the tasks and the notes.
 - **Extra implementation:** I kept scripts and raw outputs for every task in `Module04/` (`setup.sql`, `ingest.py`, `bench.py`, the `task*-output.txt` files and [`integrity-notes.md`](../Module04/integrity-notes.md)), so the whole database can be rebuilt from the scripts alone.
 
 ## 8. What I Would Do Differently / Next Steps

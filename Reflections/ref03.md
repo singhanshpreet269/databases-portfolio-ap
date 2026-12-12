@@ -14,23 +14,23 @@
 ## What Was Difficult & Where I Struggled
 - **An index is not a guaranteed speedup.** Adding `ix_orderline_order` changed the dashboard plan and made it about 10× slower. The year filter keeps about two thirds of the orders, so the index-driven join did tens of thousands of lookups where one scan was cheaper.
 - **What defeats an index.** A function around the column (`lower(technician)`, `date(ordered_on)`), a leading `%` in `LIKE`, or an index on the wrong table.
-- **The database file problem.** `warehouse.db` is generated data, so it is git-ignored and exists only on the machine that built it. I rebuild it from the script (`sqlite3 Module03/warehouse.db ".read Module03/setup.sql"`, run from the repository root) and check for 60,000 orders and 240,000 lines. The script is the source of truth and the `.db` is a build artifact. [fill in: the exact error or behaviour I saw]
+- **The database file problem.** `warehouse.db` is generated data, so it is git-ignored and exists only on the machine that built it. I rebuild it from the script (`sqlite3 Module03/warehouse.db ".read Module03/setup.sql"`, run from the repository root) and check for 60,000 orders and 240,000 lines. The script is the source of truth and the `.db` is a build artifact. On a machine that has not run the script, `sqlite3 Module03/warehouse.db` silently creates an empty file, and every query then fails with `no such table`, so the check of 60,000 orders comes first.
 
 ## Fun Struggling & Exploration
 - **Breaking things on purpose.** In the Plan Safari I predicted plans on `legacy.db`, added `ix_job_tech`, compared before and after, and then broke the index on purpose with a function and a leading wildcard. I also ran the SQL injection demo ([`injection_demo.py`](../Module03/injection_demo.py)) and saw the payload leak all 2,000 customers, and then fixed it with bound parameters.
 - **Benchmark noise.** In [`bench.py`](../Module03/bench.py) (median of 5 runs, run twice) the first run showed slow dashboard rows with unchanged plans. I did not accept those as real. I reran it, the slow rows moved, so I treated them as noise and trusted the plan changes.
 - **Mistakes that taught me something.** I pasted several commands into `sqlite3` at once and they merged into one line, so I now type them one at a time. I accidentally pasted a `uv run …` command into the end of `injection_demo.py`, and VS Code's Problems tab showed the errors. `CREATE INDEX ix_job_tech` said "already exists" because of an earlier attempt, so I dropped it and recorded a clean "before". A before/after only counts if the "before" really is before.
-- [fill in: where my plan prediction was wrong, and what surprised me]
+- **Where my prediction was wrong.** For the Task 1 query I predicted `SCAN customer`, but SQLite showed `SCAN ol`: it started from the biggest table, `order_line`, and reached the others by key. What surprised me most was that adding `ix_orderline_order` made the dashboard about 10× slower instead of faster.
 
 ## How I Verified AI Suggestions
 I used an LLM to write the Task 1 query and to help with scripts and write-ups, and I did not accept any of it without testing. I ran every script myself and compared the output with the explanation I was given, and I wrote the relational algebra of the dashboard query myself (Task 4) as a check.
 
 ## Interaction with Peers & Instructors
-I worked on the pod study (relational algebra, clause order, plan vocabulary, and SQL injection) with my pod, and the notes are in [`sql-notes.md`](../Module03/sql-notes.md). [fill in: pod members' names, and what feedback I got]
+I worked on the pod study (relational algebra, clause order, plan vocabulary, and SQL injection) with my pod, and the notes are in [`sql-notes.md`](../Module03/sql-notes.md). My pod members were Smit Vekariya and Chengpu Li. For Task C I compared my Plan Safari results with a neighbouring pod: the scans matched, but the dashboard plans differed, which showed me that plans depend on the data and statistics, not only on the query.
 
 ## Help and Extra Work
-- **Help received and given:** [fill in: who helped me and whom I helped]
-- **Still open:** [fill in, for example Task C with another pod]
+- **Help received and given:** I worked through the pod study with Smit and Chengpu, and we helped each other; I also read Roberto's Module 3 notes for a broader comparison.
+- **Still open:** nothing; Tasks A, B and C are done.
 - **Contributions:** the Module 03 scripts and notes, with generated `.db` files kept out of Git through `.gitignore`.
 
 ---
