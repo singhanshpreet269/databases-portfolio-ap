@@ -116,7 +116,3 @@ ShelfWise Medical is a warehouse inventory and order fulfilment system, and the 
 | **Datasette** | Browse a SQLite file in a web browser |
 | **Pydantic, SQLAlchemy** | Data validation and database schema in code |
 | **VS Code, Git, GitHub** | Editing, commits and hosting the portfolio |
-
-## Miscellaneous
-
-- [Hardware in my/our possession](Hardware/README.md)
