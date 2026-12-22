@@ -26,6 +26,9 @@ The database has to refuse to ship what is not safe to ship. Each rule went the 
 ## Advice to myself
 Write the rule, name the mechanism, try to break it, look at the plan, and run everyone's tests, not only mine.
 
+## Database Fair and pod
+The fair (17 December 2026), the feedback we got, the other teams, and all pod and team portfolio links are in [Reflection 8](ref08.md).
+
 ---
 
-[← Back to Portfolio Overview](../README.md) | [Sprint 1](ref07a.md) · [Sprint 2](ref07b.md) · [Sprint 3](ref07c.md)
+[← Back to Portfolio Overview](../README.md) | [Sprint 1](ref07a.md) · [Sprint 2](ref07b.md) · [Sprint 3](ref07c.md) · Next: [Reflection 8, the fair](ref08.md)

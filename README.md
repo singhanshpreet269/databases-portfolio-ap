@@ -6,7 +6,7 @@ Winter Semester 2026/27
 
 This repository is my individual learning portfolio for the HSBI Databases module. There are no exams: each module has learning goals, and I show that I reached them with reproducible SQL and Python scripts, query plans, my own measurements and short reflections. I used an AI assistant (Claude) to help draft notes and code, and I check every claim against my own execution results. Coursework evidence is not represented as instructor grading.
 
-Last updated: 12 December 2026. Modules 1 to 6b and the final project (Module 7) are documented below. The team's code is in the team repository; my reflections on it are here.
+Last updated: 23 December 2026. Modules 1 to 6b, the final project (Module 7) and the Database Fair (Reflection 8) are documented below. The team's code is in the team repository; my reflections on it are here.
 
 Quick navigation: [Course modules](#course-modules-and-evidence) · [Highlights](#highlights) · [Reproduction instructions](#quick-start-rebuild-everything) · [Pod and team](#pod-and-collaboration) · [Final project](#final-project-shelfwise-medical)
 
@@ -24,6 +24,7 @@ My personal profile and expectations are [here](Module01/README.md#task-personal
 | Module 6a: The Analytical Engine (DuckDB) | [Module 6a notes](Module06a/duckdb-notes.md), [Reflection 6a](Reflections/ref06a.md) | Complete: Parquet move, race, plan, boundary, memo, zstd copy, scripted refresh |
 | Module 6b: Polyglot Persistence and the Decision | [Module 6b notes](Module06b/notes.md), [Decision record](Module06b/decision-record.md), [Reflection 6b](Reflections/ref06b.md) | Two-writer test, JSON column, key-value benchmark, decision record and project ticket done. Still open: pod swap and defence |
 | Module 7: Final project (ShelfWise Medical) | [Team repository](https://github.com/shelfwise-medical/shelfwise-db), [Reflection 7](Reflections/ref07.md) (one file per sprint: [7a](Reflections/ref07a.md), [7b](Reflections/ref07b.md), [7c](Reflections/ref07c.md)) | Complete: order lifecycle and stock integrity (T-10, T-11, T-29, T-30, T-36, T-37) merged with tests; report section and AI-log entry merged |
+| Database Fair (17 December 2026) | [Reflection 8](Reflections/ref08.md): feedback on our team, other teams, links to the project, the datasets and all team portfolios | Complete: presented six times as the warehouse picker |
 
 ## Highlights
 
@@ -46,7 +47,7 @@ My personal profile and expectations are [here](Module01/README.md#task-personal
 ## Next deliverables
 
 - Module 5 and 6b: the memo reading, harvest swap and pod-swap defence.
-- Final project: presentation at the table fair on 17 December 2026.
+- Final project: portfolio upload on Ilias by Sat 9 January 2027 (the fair on 17 December is done, see [Reflection 8](Reflections/ref08.md)).
 
 ## Quick start: rebuild everything
 

@@ -29,6 +29,7 @@ This folder holds one reflection per class session, named `ref01.md` to `refnn.m
 | 7a | Final project, Sprint 1: rules on paper | A rule needs a mechanism; a reservation must stop counting once the stock is picked | [ref07a.md](ref07a.md) |
 | 7b | Final project, Sprint 2: first triggers | A correct trigger can still be slow: check its query plan on the full data | [ref07b.md](ref07b.md) |
 | 7c | Final project, Sprint 3: integrated and proved | Picking is all or nothing, cancellation balances the ledger, and FEFO is a query | [ref07c.md](ref07c.md) |
+| 8 | The Database Fair (17 December 2026) | Open with the story date and the data source; the moment the database says "no" is the centre of the demo | [ref08.md](ref08.md) |
 
 ## Recurring themes
 
