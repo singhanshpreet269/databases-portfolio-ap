@@ -1,3 +1,5 @@
+[← Back to Portfolio Overview](../README.md) | [Module 6b notes](notes.md)
+
 # Module 06b — Final Project Ticket Candidates (Session 8 Kickoff)
 
 ## Candidate 1 (Primary): Predictive Maintenance & Calibration Triage for CNC & Injection-Molding Lines
@@ -11,4 +13,4 @@
 ---
 
 ## Candidate 3: Parcel Hub Conveyance & Gate Bottleneck Tracking (Logistics Operations)
-**The Night-Shift Hub Supervisor at a regional parcel sorting depot (Herford/Bielefeld corridor)** needs to decide when to open overflow sorting chutes and reassign loading staff between 18:00 and 22:00 before conveyor jams delay outbound linehaul departures. The first query the database must answer is: *"In 15-minute rolling windows between 18:00 and 22:00 over the past 14 operating nights, which scanner gates exceeded 90% belt capacity or logged more than 5 jam/re-scan events per 1,000 parcels?"* The data source will be a reproducible Python event simulator (`seed=42`) generating realistic scan timestamps, gate IDs, parcel weights, and fault codes into an idempotent `UPSERT`-protected SQLite ingest store backed by a DuckDB/Parquet shift-analytics snapshot.
+**The Night-Shift Hub Supervisor at a regional parcel sorting depot (Herford/Bielefeld corridor)** needs to decide when to open overflow sorting chutes and reassign loading staff between 18:00 and 22:00 before conveyor jams delay outbound linehaul departures. The first query the database must answer is: *"In 15-minute rolling windows between 18:00 and 22:00 over the past 14 operating nights, which scanner gates exceeded 90% belt capacity or logged more than 5 jam/re-scan events per 1,000 parcels?"* The data source will be a reproducible Python event simulator (`seed=42`) generating realistic scan timestamps, gate IDs, parcel weights, and fault codes into an idempotent `UPSERT`-protected SQLite ingest store backed by a DuckDB/Parquet shift-analytics snapshot.

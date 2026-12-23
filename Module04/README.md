@@ -14,6 +14,18 @@ Part of my Databases portfolio (HSBI). This module makes an SQLite "edge" databa
 4. Use DML correctly, including `UPSERT` (`ON CONFLICT`) for idempotent edge ingestion.
 5. Reason about access control (DCL): how a server's `GRANT`s map to an embedded, local-first setup.
 
+## Learning-goal evidence map
+
+Goals from the [Module 4 workbook](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/modules/04-integrity-constraints-and-triggers.md). The goals are quoted from the professor's workbook. The last column is my own check of what the evidence shows and where it stops; it is not an instructor assessment.
+
+| Learning goal (workbook) | Task | Evidence | Status / limits |
+|---|---|---|---|
+| 1. Tables with NOT NULL, UNIQUE, CHECK, PRIMARY KEY, FOREIGN KEY and STRICT | Tasks A and 1 | [setup.sql](setup.sql), [taskA-output.txt](taskA-output.txt) (unconstrained table accepts junk), [task1-output.txt](task1-output.txt), [error-log.md](error-log.md) | Done: each layer rejects bad data with its own error |
+| 2. Generated columns derive values in the engine | Setup | [setup.sql](setup.sql) (`energy_j` generated column) | Done |
+| 3. Triggers enforce domain rules and maintain audit tables | Task 3, Task 5 (stretcher) | [triggers.sql](triggers.sql), [task3-output.txt](task3-output.txt), [task5-output.txt](task5-output.txt), [bench-output.txt](bench-output.txt) | Done: alarm and audit triggers; about 25% cost on 10,000 inserts; BEFORE vs AFTER compared |
+| 4. DML including UPSERT for idempotent ingestion | Task 2 | [task2.sql](task2.sql), [task2-output.txt](task2-output.txt), [ingest.py](ingest.py), [readings.csv](readings.csv) | Done: two runs, row count unchanged |
+| 5. Access control (DCL) from server GRANTs to a local-first setup | Task 4 | [Access control without a server](#access-control-without-a-server), [task4-output.txt](task4-output.txt) | Done: view, read-only connection and read-only file instead of GRANT |
+
 ## What I built
 
 | Topic | What I did |

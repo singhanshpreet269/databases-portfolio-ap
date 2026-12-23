@@ -6,13 +6,18 @@
 
 In this module I built a warehouse database, asked an LLM to write SQL, and then checked that SQL for correctness, performance and safety. The main evidence is `EXPLAIN QUERY PLAN` output, because a plan shows what the engine actually did, while a timing only shows how long it took. All commands are run from the repository root.
 
-| Learning goal | Where it is covered |
-|---|---|
-| Write complex queries (joins, aggregation, subqueries, windows) | Tasks 1 and 5 |
-| Read `EXPLAIN QUERY PLAN` as evidence | Tasks 1, A and 2 |
-| Benchmark an index and explain when it is ignored | Tasks A and 2 |
-| Generate with an LLM, then verify | Task 1 and `Reflections/ref03.md` |
-| Prevent SQL injection | Task 3 |
+
+## Learning-goal evidence map
+
+Goals from the [Module 3 workbook](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/modules/03-llm-assisted-sql-and-query-profiling.md). The goals are quoted from the professor's workbook. The last column is my own check of what the evidence shows and where it stops; it is not an instructor assessment.
+
+| Learning goal (workbook) | Task | Evidence | Status / limits |
+|---|---|---|---|
+| 1. Build complex DQL: joins, GROUP BY/HAVING, subqueries, window functions | [Task 1](#task-1-llm-query-and-plan), [Task 5](#task-5-stretcher-late-orders-per-customer) | [q1.sql](q1.sql), [q1-result.md](q1-result.md), [task5_bench.py](task5_bench.py), [task5-output.txt](task5-output.txt) | Done: GROUP BY, correlated subquery and window function compared |
+| 2. Read EXPLAIN QUERY PLAN as primary evidence (SCAN vs SEARCH, covering index) | [Task 1](#task-1-llm-query-and-plan), [Task A](#task-a-plan-safari-on-legacydb) | [plan-output.txt](plan-output.txt), [taskA-before.txt](taskA-before.txt), [taskA-after.txt](taskA-after.txt) | Done; my prediction (SCAN customer) was wrong and is recorded |
+| 3. Benchmark an index and explain when the planner ignores one | [Task 2](#task-2-index-benchmark) | [bench.py](bench.py), [bench-output.txt](bench-output.txt), [bench-output-run2.txt](bench-output-run2.txt) | Done: one index made the dashboard 7 to 15x slower, another made a lookup 90 to 150x faster |
+| 4. Generate a query with an LLM, then verify correctness, performance and edge cases | [Task 1](#task-1-llm-query-and-plan), [Task B](#task-b-algebra-check) | [q1.sql](q1.sql), [sql-notes.md](sql-notes.md), [Reflection 3](../Reflections/ref03.md) | Done: Task 1 verified; LLM default for Task 5 and the Claude algebra comparison added on 23 December 2026 |
+| 5. Prevent SQL injection with bound parameters | [Task 3](#task-3-injection-drill) | [injection_demo.py](injection_demo.py), [injection-output.txt](injection-output.txt) | Done: string-built query leaked all customers, bound query returned none |
 
 ## Files
 
@@ -86,15 +91,17 @@ Expected: 60,000 orders and 240,000 lines. If the numbers are lower, the script 
 
 **Method:** `bench.py` (SQLite 3.53.4) tests three indexes, each alone and then cumulatively. For every setup it records the `EXPLAIN QUERY PLAN` and the median of 5 runs. Queries too fast to time once are amortised over 200 executions. I ran the benchmark twice.
 
+Median ms, run 1 / run 2 ([`bench-output.txt`](bench-output.txt), [`bench-output-run2.txt`](bench-output-run2.txt)):
+
 | Setup | dashboard | single_day | product_filter | function_wrapped |
 |---|---|---|---|---|
-| baseline | 165.0 ms | 4.07 ms | 13.2 ms | 10.5 ms |
-| only `ordered_on` | 276.3 ms | 0.64 ms | 23.1 ms | 8.1 ms |
-| only `orderline_order` | 163.6 ms | 4.12 ms | 13.1 ms | 8.0 ms |
-| only `orderline_product` | 161.0 ms | 3.99 ms | 0.084 ms | 8.0 ms |
-| + `ordered_on` | 163.3 ms | 0.34 ms | 13.2 ms | 8.0 ms |
-| + `orderline_order` | 1624.0 ms | 0.21 ms | 14.0 ms | 7.9 ms |
-| + `orderline_product` | 1785.9 ms | 0.29 ms | 0.094 ms | 9.1 ms |
+| baseline | 163.1 / 220.0 | 6.24 / 6.23 | 21.6 / 13.5 | 14.2 / 10.0 |
+| only `ordered_on` | 288.3 / 155.9 | 0.42 / 0.20 | 15.0 / 14.0 | 13.6 / 8.2 |
+| only `orderline_order` | 298.9 / 159.1 | 4.78 / 3.95 | 20.8 / 15.7 | 9.0 / 14.0 |
+| only `orderline_product` | 296.1 / 300.1 | 6.79 / 6.32 | 0.140 / 0.155 | 9.5 / 13.2 |
+| + `ordered_on` | 161.6 / 327.0 | 0.29 / 0.62 | 18.0 / 18.7 | 14.6 / 13.9 |
+| + `orderline_order` | 2496.0 / 1641.0 | 0.39 / 0.19 | 12.7 / 13.0 | 7.9 / 10.1 |
+| + `orderline_product` | 1589.0 / 2502.5 | 0.22 / 0.35 | 0.098 / 0.142 | 8.9 / 13.8 |
 
 **Plan evidence:**
 - `single_day`: `SCAN o` became `SEARCH o USING INDEX ix_orders_ordered_on (ordered_on=?)`.
@@ -103,9 +110,9 @@ Expected: 60,000 orders and 240,000 lines. If the numbers are lower, the script 
 - `dashboard`: the plan is unchanged with `ix_orders_ordered_on`. With `ix_orderline_order` it becomes `SEARCH o USING INDEX ix_orders_ordered_on (…)` followed by `SEARCH ol USING INDEX ix_orderline_order (order_id=?)`.
 
 **Findings:**
-1. **Plan and time are different questions.** `ix_orders_ordered_on` leaves the dashboard plan unchanged but makes the single-day lookup about 6 to 20× faster. Dashboard rows with an unchanged plan but different times (276 ms against 165 ms) moved around between my two runs, so I treat them as noise.
-2. **Negative result.** Adding `ix_orderline_order` changed the dashboard plan and made it about 10× slower in both runs. The year filter keeps about two thirds of the orders, so the index-driven join did tens of thousands of lookups where one sequential scan was cheaper. An index changes the plan; it does not guarantee a speedup.
-3. **Useless for one query, useful for another.** The dashboard never uses `ix_orderline_product`, because it reaches `product` through its primary key. The same index makes `WHERE product_id = 42` about 150× faster, using a covering index.
+1. **Plan and time are different questions.** `ix_orders_ordered_on` leaves the dashboard plan unchanged but makes the single-day lookup about 15 to 30× faster. Dashboard times with an unchanged plan moved around between my two runs (288 ms against 163 ms in run 1, but 156 ms against 220 ms in run 2), so I treat them as noise.
+2. **Negative result.** Adding `ix_orderline_order` changed the dashboard plan and made it much slower in both runs: about 15× slower than the baseline in run 1 and about 7× in run 2. The year filter keeps about two thirds of the orders, so the index-driven join did tens of thousands of lookups where one sequential scan was cheaper. An index changes the plan; it does not guarantee a speedup.
+3. **Useless for one query, useful for another.** The dashboard never uses `ix_orderline_product`, because it reaches `product` through its primary key. The same index makes `WHERE product_id = 42` about 90 to 150× faster, using a covering index.
 4. **A function around the column defeats the index.** `date(ordered_on) = …` stays a `SCAN`; `ordered_on = …` uses the index.
 
 **Limits:** timings come from one laptop and vary between runs, so I trust plan changes and large effects more than small millisecond differences.
@@ -155,7 +162,7 @@ I rewrote the `GROUP BY` report as a correlated subquery and as a window functio
 - **With the index:** both subquery lookups become `SEARCH o USING COVERING INDEX (customer_id=? AND status=?)`, and the time drops to 1.6 ms, about 780× faster.
 - **Window function:** it produces one row per late order, so it needs `DISTINCT` to collapse the rows to one per customer, with extra co-routines and temporary B-trees in the plan. It is no faster than `GROUP BY` and harder to read for this report. The index changes its plan, but not its time beyond noise.
 - **Readability:** `GROUP BY` is clearest here. A window function pays off when each row needs its own detail next to the aggregate, such as running totals, `LAG`/`LEAD` deltas or rankings.
-- **What the LLM produced by default:** [fill in after asking it]
+- **What the LLM produced by default:** I asked afterwards (Claude, in Claude Code, 23 December 2026) with the plain request "count the late orders per customer". It wrote the `GROUP BY` version: `customer` joined to `orders`, `WHERE o.status = 'late'`, grouped by customer with `COUNT(*)`. It did not suggest the correlated subquery or the window function. That is the version my benchmark found clearest, and without the extra index also the fastest.
 
 ## Task C: Comparison with another pod
 
@@ -169,6 +176,7 @@ I rewrote the `GROUP BY` report as a correlated subquery and as a window functio
 - [x] Setup, Task 1
 - [x] Task A, Task B
 - [x] Tasks 2, 3, 4
-- [x] Task 5 (stretcher), except the "what the LLM produced by default" line
+- [x] Task 5 (stretcher)
 - [x] Task C
+- [x] Harvest: curiosities with sources ([`sql-notes.md`](sql-notes.md#harvest-curiosities-from-my-own-runs))
 - [x] `Reflections/ref03.md`

@@ -1,3 +1,5 @@
+[← Back to Portfolio Overview](../README.md) | [Module 1](README.md)
+
 # Task 7: LLM-Assisted SQL Profiling
 
 **Learning goal:** Goal 6, verify an LLM-generated query before trusting it. The code is in [task7.py](task7.py) and the raw output is in [task7-output.txt](task7-output.txt).
@@ -54,4 +56,4 @@ Total rows: 172,800, so the generated query keeps 25% of the data.
 
 ## 6. Verification paragraph
 
-The model wrote a syntactically correct query with `GROUP BY`, `AVG` and `ORDER BY ... DESC`, and the `TIME(ts)` comparison works on my text timestamps. What it got wrong was the meaning of "overnight": it only keeps 18:00 to 23:59 and drops the hours after midnight, so it used 43,200 of the rows a whole night would use, and the machine ranking changed. It also forces a full table scan because `TIME(ts)` wraps the column. I verified this in Python ([task7.py](task7.py)) by running the query, reading `EXPLAIN QUERY PLAN`, comparing the row counts (172,800 total, 43,200 after 18:00, 18,102 for the sloppy `LIKE`), and writing my own whole-night version to compare the results. One more observation: the averages for the three machines differ by less than 0.1, and the generator adds only random noise to spindle load per machine, so the ranking itself is not very meaningful. The row counts are the more reliable check.
+The model wrote a syntactically correct query with `GROUP BY`, `AVG` and `ORDER BY ... DESC`, and the `TIME(ts)` comparison works on my text timestamps. What it got wrong was the meaning of "overnight": it only keeps 18:00 to 23:59 and drops the hours after midnight, so it used 43,200 of the rows a whole night would use, and the machine ranking changed. It also forces a full table scan because `TIME(ts)` wraps the column. I verified this in Python ([task7.py](task7.py)) by running the query, reading `EXPLAIN QUERY PLAN`, comparing the row counts (172,800 total, 43,200 after 18:00, 18,102 for the sloppy `LIKE`), and writing my own whole-night version to compare the results. One more observation: the averages for the three machines differ by less than 0.1, and the generator adds only random noise to spindle load per machine, so the ranking itself is not very meaningful. The row counts are the more reliable check.

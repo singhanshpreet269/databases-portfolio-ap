@@ -1,3 +1,5 @@
+[← Back to Portfolio Overview](../README.md) | [Module 4](README.md)
+
 # Module04: Task B - Pod Integrity & Constraint Discussion Notes
 
 ## 1. Most Surprising Unconstrained Table Behavior
@@ -12,4 +14,4 @@
 ---
 
 ## 3. Unresolved Questions (`#sql-questions`)
-* **Index & Composite Uniqueness:** How does a `UNIQUE` constraint over two columns (`UNIQUE(sensor_id, metric)`) behave when one or more of those columns contain `NULL` values in SQLite versus standard SQL databases? (Discussion point for the broader seminar).
+* **Index & Composite Uniqueness:** How does a `UNIQUE` constraint over two columns (`UNIQUE(sensor_id, metric)`) behave when one or more of those columns contain `NULL` values in SQLite versus standard SQL databases? (Discussion point for the broader seminar).

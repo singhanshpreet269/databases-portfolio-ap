@@ -47,7 +47,7 @@ I used Claude (Claude Code) to write the T-30, T-36 and T-37 code and tests. I r
 ## 8. What I Would Do Differently / Next Steps
 - Run the whole test suite on `main` after every merge, not only my own test: the broken T-10 test would have been found days earlier.
 - Add a `picked_by` column so every pick row names the real picker.
-- Before the fair (Thursday 17 December): practise my lines (0:30, 1:45 to 2:10, 4:40 and 4:50), come to the rehearsals on 14 and 16 December, and answer "What did AI do for you?" with the example in section 5.
+- The fair (Thursday 17 December) is done: I presented my lines as the warehouse picker (0:30, 1:45 to 2:10, 4:40 and 4:50) in all six runs. The feedback and the questions we got are in [Reflection 8](ref08.md).
 
 ---
 

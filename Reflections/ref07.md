@@ -26,6 +26,18 @@ The database has to refuse to ship what is not safe to ship. Each rule went the 
 ## Advice to myself
 Write the rule, name the mechanism, try to break it, look at the plan, and run everyone's tests, not only mine.
 
+## Learning-goal self-assessment (Module 7)
+
+Goals from the professor's [Module 7 workbook](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/modules/07-final-project-studio.md). The project is team work, so each row names my own part and links its evidence. The last column is my own check, not an instructor assessment.
+
+| Learning goal (workbook) | My part | Evidence | Status / limits |
+|---|---|---|---|
+| 1. Turn a named person's problem into a schema, a first query and an interface | The picker's view: the order rules, and the `fefo_pick_list` query that the Datasette pick list uses | [Order rules](https://github.com/shelfwise-medical/shelfwise-db/blob/main/integrity/order-rules.md), [fefo_pick_list.sql](https://github.com/shelfwise-medical/shelfwise-db/blob/main/queries/fefo_pick_list.sql), [interface](https://github.com/shelfwise-medical/shelfwise-db/blob/main/interface/metadata.yml) | Done for my part; the schema (Erick), first query (Smit) and interface (Ian) are teammates' work |
+| 2. Build a reproducible, idempotent ingestion pipeline | My negative-stock trigger skips re-sent duplicate movements, so a replayed file loads the same stock (T-10) | [test_t10.py](https://github.com/shelfwise-medical/shelfwise-db/blob/main/integrity/test_t10.py), [tests-t10.out](https://github.com/shelfwise-medical/shelfwise-db/blob/main/integrity/tests-t10.out), [ingest README](https://github.com/shelfwise-medical/shelfwise-db/blob/main/ingest/README.md) | The pipeline itself is Roberto's; my part is that my trigger does not break replays |
+| 3. Prove one performance decision with `EXPLAIN QUERY PLAN` and a timing | My trigger was correct but slow: the plan showed it used the `location_id` index only. A composite index (T-27) cut full generation from about 7 minutes to 35 s | [Reflection 7b](ref07b.md), [T-27 receipt](https://github.com/shelfwise-medical/shelfwise-db/blob/main/integrity/tests-t27.out) | Done; the index was added in T-27, which I reviewed with Erick |
+| 4. Enforce one domain rule in the database and secure every external input | No negative stock (T-10), allowed status steps (T-11), atomic picking (T-30), cancellation restock (T-36), one reservation rule (T-29); `fefo_pick_list` takes only bound parameters | [T-30, 23/23](https://github.com/shelfwise-medical/shelfwise-db/blob/main/integrity/tests-t30.out), [T-36, 26/26](https://github.com/shelfwise-medical/shelfwise-db/blob/main/integrity/tests-t36.out), [T-29, 29/29](https://github.com/shelfwise-medical/shelfwise-db/blob/main/integrity/tests-t29.out), [T-37, 15/15](https://github.com/shelfwise-medical/shelfwise-db/blob/main/queries/tests-fefo-pick-list.out) | Done; SQLite does not authenticate the caller, so the "who" in the demo forms is typed, not checked |
+| 5. Demo the system live and defend the part you own | The warehouse picker at the fair: the database refused my pick of held insulin, then I picked from the new lot | [Reflection 8](ref08.md), [playbook](https://github.com/shelfwise-medical/shelfwise-db/blob/main/docs/playbook.md), [demo video](https://github.com/shelfwise-medical/shelfwise-db/blob/main/demo/video/shelfwise-demo.mp4), [AI log, Entry 012](https://github.com/shelfwise-medical/shelfwise-db/blob/main/docs/ai-log.md) | Done: presented six times on 17 December |
+
 ## Database Fair and pod
 The fair (17 December 2026), the feedback we got, the other teams, and all pod and team portfolio links are in [Reflection 8](ref08.md).
 

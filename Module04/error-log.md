@@ -1,3 +1,5 @@
+[← Back to Portfolio Overview](../README.md) | [Module 4](README.md)
+
 # Module 4: Error log (LLM-assisted work)
 
 I used Claude to work through this module and **ran every command myself to verify it**. These are the mistakes that happened, from the LLM and from me, and what I learned from each.
@@ -23,4 +25,4 @@ I used Claude to work through this module and **ran every command myself to veri
 
 ## Takeaway
 
-The LLM was fast at drafting commands and write-ups, but it was wrong about the shell, and wrong in one prediction. Running each step and keeping the raw output caught every error.
+The LLM was fast at drafting commands and write-ups, but it was wrong about the shell, and wrong in one prediction. Running each step and keeping the raw output caught every error.

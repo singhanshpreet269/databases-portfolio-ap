@@ -8,6 +8,20 @@
 
 ---
 
+## Learning-goal evidence map
+
+Goals from the [Module 6a workbook](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/modules/06a-duckdb-analytical-engine.md). The goals are quoted from the professor's workbook. The last column is my own check of what the evidence shows and where it stops; it is not an instructor assessment.
+
+| Learning goal (workbook) | Task | Evidence | Status / limits |
+|---|---|---|---|
+| 1. Move a SQLite table into Parquet reproducibly, from a script | [Tasks 1 and 2](#task-2-convert-to-parquet) | [prepare.py](prepare.py), [to_parquet.py](to_parquet.py), [check.py](check.py) | Done: row count and sum match |
+| 2. Same aggregate in SQLite and DuckDB, interleaved runs, median | [Task 3](#task-3-the-race) | [race.py](race.py), timings in Task 3 | Done: 78x faster on the dashboard query; the raw timing output is in this file, not a separate log |
+| 3. Read EXPLAIN ANALYZE and name the dominant operator and row count | [Task 4](#task-4-the-plan) | [plan.py](plan.py), [plan_output.txt](plan_output.txt), [plan_sqlite_output.txt](plan_sqlite_output.txt) | Done: Parquet scan, HASH_GROUP_BY to 350 groups |
+| 4. State with a number where DuckDB is the wrong engine | [Task 5](#task-5-the-boundary) | [boundary.py](boundary.py) | Done: SQLite about 2,500x faster on single-row inserts |
+| 5. Recommend what moves to the analytical copy and how it stays fresh | [Task 6](#task-6-memo), [refresh homework](#homework-intense-track-refreshpy) | [refresh.py](refresh.py), [zstd_copy.py](zstd_copy.py) | Done: `refresh.py --check` verified by hand; scheduled refresh is a proposal, not a running service |
+
+---
+
 ## Task 1: Build the history
 
 - [`prepare.py`](prepare.py) copies Module 5's 200,000-row `report_jobpart` ten times, each copy shifted by 91 days (one quarter).
@@ -49,11 +63,11 @@ Scripts: [`plan.py`](plan.py) (DuckDB), [`plan_sqlite.py`](plan_sqlite.py) (SQLi
 
 | Operator | Rows | Time |
 |---|---|---|
-| TABLE_SCAN (read_parquet) | 2,000,000 | 0.03 s |
+| TABLE_SCAN (read_parquet) | 2,000,000 | 0.02 s |
 | PROJECTION | 2,000,000 | 0.00 s |
-| HASH_GROUP_BY | 350 | 0.12 s |
+| HASH_GROUP_BY | 350 | 0.11 s |
 
-Total wall time: 0.016 s. Operator times are summed across threads, so they can exceed the wall-clock total.
+Total wall time: 0.018 s (re-run on 23 December 2026, because the first saved output file was empty). Operator times are summed across threads, so they can exceed the wall-clock total.
 
 **SQLite (`EXPLAIN QUERY PLAN`, predicted).** Raw output: [`plan_sqlite_output.txt`](plan_sqlite_output.txt).
 - `SCAN report_history`

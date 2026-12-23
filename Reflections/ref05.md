@@ -9,7 +9,7 @@
 ## 1. Key Take-Aways & Advice
 - **Functional dependencies come from the domain, not from a sample.** In the 5-row extract, `technician → machine_id` and `part_price → part_no` looked true, but they were accidents of the sample. Only `job_id → machine_id, technician, done_on`, `machine_id → site` and `part_no → part_price` are real rules.
 - **Denormalization moves cost from reads to writes and storage.** The normalized tables took 3,976 KB and the denormalized report table 10,832 KB (about 2.7×). One site update touched 1 row in 3NF but 4,000 rows in the report table, so the number of rows touched is the figure that scales.
-- **An index can make a query slower.** With `ix_report_machine` the dashboard query took about 99 ms. Without it, a plain `SCAN` took about 53 ms, which was also faster than the 4-way join (72 to 82 ms). The planner walked the whole index and then fetched every row from the table.
+- **An index can make a query slower.** With `ix_report_machine` the dashboard query took about 92 ms. Without it, a plain `SCAN` took about 53 ms, which was also faster than the 4-way join (72 to 76 ms). The planner walked the whole index and then fetched every row from the table.
 - **A denormalized copy goes stale.** In my staleness demo, after updating only `machine`, the normalized design said Hamburg and the report still showed the old site. A scheduled rebuild fixed it, and so did a trigger, but the trigger costs 4,000 row updates on every site change.
 - **Advice:** Keep the main tables in 3NF, build a separate report table only when you can show it is worth it, and compare plans and ratios, not single timings.
 
@@ -20,11 +20,11 @@
 
 ## 3. What Was Difficult & Where I Struggled
 - **My numbers did not match the module.** The module expected 3,500 result rows and a "denormalized wins" story, but my query returned 350 rows (50 machines × 7 technicians, total 722610.0) and the denormalized table only won once the index was dropped. For a while I could not tell whether I had made a mistake, so I checked the plans and the totals.
-- **Noisy timings.** The normalized query moved between 72 and 82 ms from run to run, so I compared plans and ratios and not single numbers.
+- **Noisy timings.** The normalized query moved between 72 and 76 ms (median) from run to run, so I compared plans and ratios and not single numbers.
 - **Windows PowerShell.** There is no heredoc, and `Set-Content -Encoding utf8` in PowerShell 5.1 adds a hidden BOM that broke `.timer off` on line 1 of my scripts.
 
 ## 4. Good / Fun Struggling & Exploration
-- **The DuckDB stretcher.** The same dashboard query took 12.5 ms on the normalized tables and 11.8 ms on the denormalized one (within noise), against 72 to 99 ms in SQLite. A columnar engine removes the read-side reason to denormalize, but not the write cost (4,000 rows per site change) or the 2.7× storage.
+- **The DuckDB stretcher.** The same dashboard query took 12.5 ms on the normalized tables and 11.8 ms on the denormalized one (within noise), against 53 to 92 ms in SQLite. A columnar engine removes the read-side reason to denormalize, but not the write cost (4,000 rows per site change) or the 2.7× storage.
 - **The harvest.** I collected eight curiosities, such as money stored as text (`part_price` became TEXT and had to be cast back), `SELECT DISTINCT` hiding an assumption about one technician per job, and a one-row update taking 46 ms because commit cost dominates. I also noticed that `part` has 10 rows, not 40, because the generator's `k` only runs 1 to 10.
 - **The memo.** I wrote a memo to Yasmin Kaya that recommends 3NF main tables plus a scheduled rebuild of the report table, and no index on it.
 
@@ -44,4 +44,4 @@ The report table from this module is the one that outgrew SQLite in Module 6a. T
 
 ---
 
-[← Back to Portfolio Overview](../README.md) | [Module 5 Notes](../Module05/normalization-notes.md)
+[← Back to Portfolio Overview](../README.md) | [Module 5 Notes](../Module05/normalization-notes.md)

@@ -1,10 +1,10 @@
-# Module02: Data Contracts & Reading Legacy Schemas (ERD Audits)
+# Module 2: Data Contracts & Reading Legacy Schemas (ERD Audits)
 
-[Back to main portfolio](../README.md) | [Reflection 2](../Reflections/ref02.md)
+[← Back to Portfolio Overview](../README.md) | [Reflection 2](../Reflections/ref02.md)
 
 ## Summary
 
-I audited a deliberately flawed legacy maintenance database (`legacy.db`). I reconstructed the ER model it should have had, proved its integrity defects with queries, and wrote the corrected schema as an executable data contract in Python.
+In this  module I have  audited a deliberately flawed legacy maintenance database (`legacy.db`)in  which  I have  reconstructed the ER model it should have proved its integrity defects with queries, and wrote the corrected schema as an executable data contract in Python.
 
 ## Learning Goals
 
@@ -14,13 +14,26 @@ I audited a deliberately flawed legacy maintenance database (`legacy.db`). I rec
 4. <a id="lg4"></a>**LG4, contract:** Express a schema as a code-first data contract (Pydantic / SQLAlchemy) that an application can enforce.
 5. <a id="lg5"></a>**LG5, requirements:** Write the requirements the schema forgot: the business rules nobody encoded.
 
+## Learning-goal evidence map
+
+Goals from the [Module 2 workbook](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/modules/02-data-contracts-and-legacy-schemas.md). The goals are quoted from the professor's workbook. The last column is my own check of what the evidence shows and where it stops; it is not an instructor assessment.
+
+| Learning goal (workbook) | Task | Evidence | Status / limits |
+|---|---|---|---|
+| 1. Reconstruct an ER/EER model from an undocumented SQL schema | [Task 1](#task-1-reconstruct-the-er-model) | [er-audit.md](er-audit.md), [ER diagram](pictures/er-diagram.png), [cardinality-proof.txt](cardinality-proof.txt) | Done: cardinalities proved by counting |
+| 2. Identify integrity defects with queries | [Task 2](#task-2-find-the-integrity-defects-with-queries) | [defects.py](defects.py), [defects-results.txt](defects-results.txt) | Done: five defects proved |
+| 3. Relationship vs. attribute, surrogate vs. natural key, and justify | [Task 1](#task-1-reconstruct-the-er-model), [pod study](#pod-study-tasks-a-to-c) | [er-audit.md](er-audit.md), [er-sketches.md](er-sketches.md), [study-log.md](study-log.md) | Done in Task 1 and the pod study; the inheritance stretcher (Task 4) has no separate evidence file |
+| 4. Express the schema as a code-first data contract (Pydantic / SQLAlchemy) | [Task 3](#task-3-write-the-data-contract-in-code) | [contract.py](contract.py), [emitted-ddl.txt](emitted-ddl.txt), [contract-rejects-bad-data.txt](contract-rejects-bad-data.txt) | Done: the contract rejects bad data in a test |
+| 5. Write the requirements the schema forgot | [Task 3](#task-3-write-the-data-contract-in-code) | [er-audit.md](er-audit.md), [contract.py](contract.py) | Done: each rule placed in the app or in the database |
+
 ## Pod study (Tasks A to C)
 
 Proves: [LG1](#lg1), [LG3](#lg3)
 
-- **Tasks A and B (study, words to sketch):** done with my pod, [Smit](https://github.com/[username]/[repo]), [Champu](https://github.com/[username]/[repo]) and [Sam Beza](https://github.com/[username]/[repo]). They cover my references, what I googled, LLM Q&A with how I verified each answer, my two best found ER sketches, and four drawn examples (1:1, 1:n, m:n, entity vs. attribute) with one `CREATE TABLE` and `COUNT` proof.
-- **Task C (explain and share):** done with the neighbouring pod: [Ian](https://github.com/[username]/[repo]), [Leviscus](https://github.com/[username]/[repo]), [Njeru](https://github.com/[username]/[repo]) and [Sofia](https://github.com/[username]/[repo]). We explained our study logs to each other, agreed on the most important points, and shared one image in Discord. The "Agreed learning (pod discussion)" section is in my study log.
+- **Tasks A and B (study, words to sketch):** done with my pod: [Smit Vekariya](https://github.com/smitvekariyaa-code/databases-portfolio), [Chengpu Li](https://github.com/chengpuli-sketch/databases-portfolio) and [Sam Beza](https://github.com/beza-brandt/Sem3-Database-Portfolio). They cover my references, what I googled, LLM Q&A with how I verified each answer, my two best found ER sketches, and four drawn examples (1:1, 1:n, m:n, entity vs. attribute) with one `CREATE TABLE` and `COUNT` proof.
+- **Task C (explain and share):** done with the neighbouring pod, including [Ian Okach](https://github.com/Okach81/Databases_ianportfolio), [Leviscus Njeru](https://github.com/leviscusgnjeru/databases) and [Chanbopha Rin](https://github.com/chanbopharin/databasepractice). We explained our study logs to each other, agreed on the most important points, and shared one image in Discord. The "Agreed learning (pod discussion)" section is in my study log.
 - Files: [study-log.md](study-log.md)
+- Some of these portfolio repositories are private, so a link can show "page not found" to anyone without access.
 
 ## Task 1: Reconstruct the ER model
 
@@ -40,12 +53,12 @@ Proves: [LG2](#lg2)
 
 This task was executed by myself.
 
-- Proved five defects with queries:
-  1. an orphan job (machine `cnc-05` does not exist)
-  2. a duplicate part (`P-1003` appears twice)
-  3. a price stored as text
-  4. install dates that are not dates
-  5. a comma-separated parts list that silently drops multi-part jobs
+- Proved five defects with queries ([defects-results.txt](defects-results.txt)):
+  1. an orphan job: job 3 refers to machine `cnc-05`, which does not exist
+  2. a duplicate part: `P-1003` appears twice
+  3. a price stored as text (`'12.50'`), so it compares as text, not as a number
+  4. an install date that is not a date (`'unknown'`)
+  5. a comma-separated parts list that only joins when it holds one part, so multi-part jobs silently drop out
 - Each defect has a one-line note on what breaks in production, in [er-audit.md](er-audit.md).
 - Files: [defects.py](defects.py), [defects-results.txt](defects-results.txt)
 
@@ -60,8 +73,12 @@ This task was executed by myself.
 - Tested that the contract rejects bad data.
 - Files: [contract.py](contract.py), [emitted-ddl.txt](emitted-ddl.txt), [check_contract.py](check_contract.py), [contract-rejects-bad-data.txt](contract-rejects-bad-data.txt)
 
-## Stretcher tasks (Tasks 4 and 5)
+## Stretcher task (Task 4)
 
 Proves: [LG3](#lg3)
 
-- **Task 4, inheritance:** I modeled machines that are CNC mills and injection molders in two ways (one table with a type column, and separate tables joined by key), and
+- **Task 4, inheritance:** I modeled machines that are CNC mills and injection molders in two ways: one table with a type column, and separate tables joined by key. There is no separate file for this task in this folder.
+
+---
+
+[← Back to Portfolio Overview](../README.md) | [Reflection 2](../Reflections/ref02.md)

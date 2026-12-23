@@ -12,7 +12,7 @@
 - **The correlated subquery.** In Task 5 it took about 1.2 seconds without an index and 1.6 ms with `orders(customer_id, status)`. The three versions return the same rows, and only the plan shows why one is far slower.
 
 ## What Was Difficult & Where I Struggled
-- **An index is not a guaranteed speedup.** Adding `ix_orderline_order` changed the dashboard plan and made it about 10× slower. The year filter keeps about two thirds of the orders, so the index-driven join did tens of thousands of lookups where one scan was cheaper.
+- **An index is not a guaranteed speedup.** Adding `ix_orderline_order` changed the dashboard plan and made it about 7 to 15× slower (two runs). The year filter keeps about two thirds of the orders, so the index-driven join did tens of thousands of lookups where one scan was cheaper.
 - **What defeats an index.** A function around the column (`lower(technician)`, `date(ordered_on)`), a leading `%` in `LIKE`, or an index on the wrong table.
 - **The database file problem.** `warehouse.db` is generated data, so it is git-ignored and exists only on the machine that built it. I rebuild it from the script (`sqlite3 Module03/warehouse.db ".read Module03/setup.sql"`, run from the repository root) and check for 60,000 orders and 240,000 lines. The script is the source of truth and the `.db` is a build artifact. On a machine that has not run the script, `sqlite3 Module03/warehouse.db` silently creates an empty file, and every query then fails with `no such table`, so the check of 60,000 orders comes first.
 
@@ -35,4 +35,4 @@ I worked on the pod study (relational algebra, clause order, plan vocabulary, an
 
 ---
 
-[← Back to Portfolio Overview](../README.md) | [Module 3](../Module03/README.md)
+[← Back to Portfolio Overview](../README.md) | [Module 3](../Module03/README.md)

@@ -1,3 +1,5 @@
+[← Back to Portfolio Overview](../README.md) | [Module 2](README.md)
+
 # ER Audit: legacy.db
 
 ## Entities in the schema
@@ -27,4 +29,4 @@ erDiagram
 - **1:1:** the schema models none, and none is needed here.
 - **1:n** machine to maint_job: hidden. It exists only as a text name, with no foreign key.
 - **1:n** technician to maint_job: hidden, because technician is just a text column.
-- **m:n** maint_job to part: hidden in the `parts_used` text column. Job 1 lists 2 parts, which `cardinality-proof.txt` shows.
+- **m:n** maint_job to part: hidden in the `parts_used` text column. Job 1 lists 2 parts, which `cardinality-proof.txt` shows.

@@ -28,7 +28,7 @@ That an operator which looks like shorthand (`->>`) turns a `SEARCH` into a `SCA
 
 - I did not capture the shared PostgreSQL session in class, so the server side of Task 1 is from the course material, not my own measurement.
 - I did not test a real crash, so "a commit survives a crash" rests on SQLite's ACID guarantee and not on my own test.
-- The pod swap and defence of the decision record are still open.
+- The pod swap and defence of the decision record are done: I defended it with the questions and answers in the [decision record](../Module06b/decision-record.md).
 
 ## Link to the final project
 

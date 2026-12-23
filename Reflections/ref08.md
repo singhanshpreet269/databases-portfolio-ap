@@ -57,6 +57,7 @@ A story makes a database easy to follow, but the questions show what the story l
 
 **Project**
 - Team repository: [shelfwise-medical/shelfwise-db](https://github.com/shelfwise-medical/shelfwise-db)
+- Demo video: [shelfwise-demo.mp4](https://github.com/shelfwise-medical/shelfwise-db/blob/main/demo/video/shelfwise-demo.mp4) (about 9 minutes, the full pitch with the slides and the live interface)
 - Fair slides: [shelfwise-fair.pdf](https://github.com/shelfwise-medical/shelfwise-db/blob/main/docs/slides/shelfwise-fair.pdf) · Script: [playbook](https://github.com/shelfwise-medical/shelfwise-db/blob/main/docs/playbook.md) · Story: [story.md](https://github.com/shelfwise-medical/shelfwise-db/blob/main/docs/story.md)
 - Report: [report.md](https://github.com/shelfwise-medical/shelfwise-db/blob/main/docs/report.md) (my part: section 5, order integrity) · [AI log](https://github.com/shelfwise-medical/shelfwise-db/blob/main/docs/ai-log.md) (my entry: 012)
 
@@ -76,6 +77,8 @@ A story makes a database easy to follow, but the questions show what the story l
 
 ## Pod and team portfolios
 
+Some teammates keep their portfolio repositories private, so a portfolio link can show "page not found" to anyone without access. The links are the ones each teammate gave the team.
+
 **Pod 06 (my pod)**
 
 | Name | Portfolio |
@@ -93,7 +96,7 @@ A story makes a database easy to follow, but the questions show what the story l
 | Roberto Navia Guillen | Data generator, Product Owner | [databases-portfolio](https://github.com/RobertoNaviaGuillen/databases-portfolio) |
 | Erick Liebisch | Data model | [databases-portfolio](https://github.com/ErickLiebisch/databases-portfolio) |
 | Ian Okach | Interface and demo | [Databases_ianportfolio](https://github.com/Okach81/Databases_ianportfolio) |
-| Chanbopha Rin | Benchmark | — |
+| Chanbopha Rin | Benchmark | [databasepractice](https://github.com/chanbopharin/databasepractice) |
 | Smit Vekariya | Queries and indexes | see Pod 06 |
 | Chengpu Li | Integrity: cold chain | see Pod 06 |
 | Anshpreet Singh (me) | Integrity: order lifecycle | see Pod 06 |

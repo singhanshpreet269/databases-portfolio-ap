@@ -15,6 +15,19 @@ I built a local-first monitoring database for the Wittkamp machine-shop scenario
 5. <a id="lg5"></a>**LG5, load and query:** Load rows into SQLite and query them from Python.
 6. <a id="lg6"></a>**LG6, verify:** Verify an LLM-generated query before trusting it.
 
+## Learning-goal evidence map
+
+Goals from the [Module 1 workbook](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/modules/01-introduction-and-local-first.md). The goals are quoted from the professor's workbook. The last column is my own check of what the evidence shows and where it stops; it is not an instructor assessment.
+
+| Learning goal (workbook) | Task | Evidence | Status / limits |
+|---|---|---|---|
+| 1. Explain how the class works (CBL/PBL, portfolio-based assessment) | Personal profile | [Personal profile](#task-personal-profile), [Reflection 1 self-assessment](../Reflections/ref01.md#learning-goal-self-assessment-31-october-2026) | Explained in my own words; no separate artifact |
+| 2. Set up the GitHub portfolio from the template with a `.gitignore` | Portfolio setup | This repository, [`.gitignore`](../.gitignore) | Done: databases, `.venv` and secrets stay out of Git |
+| 3. Set up the toolchain reproducibly with `uv` | Toolchain | [`pyproject.toml`](../pyproject.toml), [`uv.lock`](../uv.lock), [`uv-check.py`](../uv-check.py) | Done: one pinned Python and locked libraries |
+| 4. Explain embedded vs. client/server with a measurement | Task 6 | [db-size.txt](db-size.txt), [Evidence: goal 4](#evidence) | Measured file size and row count (10.5 MB, 172,800 rows); the server side is an estimate, not a measurement |
+| 5. Load rows into SQLite and query them from Python with bound parameters | Loading and querying | [load_telemetry.py](load_telemetry.py) (`executemany` with `?`), [run_queries.py](run_queries.py), [query-results.txt](query-results.txt) | Done |
+| 6. Run an LLM-generated query and verify it before trusting it | Task 7 | [llm-sql-verification.md](llm-sql-verification.md), [task7-output.txt](task7-output.txt) | Done: the query ran but kept only 43,200 of 86,400 overnight rows; found with row counts and the plan |
+
 ## Task Inspirations
 
 Proves: [LG1](#lg1)
