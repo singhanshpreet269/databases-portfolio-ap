@@ -64,7 +64,15 @@ uv run python Module01/load_telemetry.py        # loads the CSV into SQLite
 uv run python Module01/run_queries.py           # runs the queries
 ```
 
-Module 6a builds on `Module05/normalize.db`, which is not committed. Rebuild it with the Module 5 setup block first, then:
+Module 6a builds on `Module05/normalize.db`, which is not committed. Rebuild it first with the Module 5 scripts (this needs the `sqlite3` shell and replaces the tables if the file already exists):
+
+```bash
+sqlite3 Module05/normalize.db ".read Module05/02_build_flat.sql"   # flat_jobpart, 200,000 rows
+sqlite3 Module05/normalize.db ".read Module05/03_normalize.sql"    # 3NF tables, row counts must match
+sqlite3 Module05/normalize.db ".read Module05/04_report.sql"       # report_jobpart, 200,000 rows
+```
+
+Then run Module 6a:
 
 ```bash
 uv run python Module06a/prepare.py              # history.db, 2,000,000 rows
