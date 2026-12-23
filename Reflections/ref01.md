@@ -23,7 +23,7 @@ The second takeaway is about databases. A database does not always need a server
 
 Setting up the programming environment. I had very little experience with installation, and I had trouble getting Python, `uv` and Git to work with VS Code. I also felt under time pressure, so I spent most of the session troubleshooting instead of working on the database exercises.
 
-I did not manage to start SQL Island or the SQLite exercises in that session. I did them afterwards, and the results are in [Module 1](../Module01/README.md).
+I did not manage to start SQL Island or the SQLite exercises in that session. I did the SQLite exercises afterwards; the results are in [Module 1](../Module01/README.md). SQL Island was played later, on 23 December 2026, by Claude (Claude Code) at my request, so it does not count as my own SQL practice; its queries and the certificate are in [sql-island.md](../Module01/sql-island.md).
 
 ## Exploration and show stoppers
 
@@ -55,4 +55,4 @@ I want to go through the environment setup again at a slower pace, understand th
 
 ## Learning-goal self-assessment (31 October 2026)
 
-I can show that my repository has working links, a clean `.gitignore` and a reproducible `uv` setup (Goals 2 and 3). I can explain why SQLite fits the measured 172,800-row local workload, without claiming I benchmarked a server (Goal 4). My generator, parameterized loader, query results and checked overnight filter support Goals 5 and 6.
+I can show that my repository has working links, a clean `.gitignore` and a reproducible `uv` setup (Goals 2 and 3). I can explain why SQLite fits the measured 172,800-row local workload, without claiming I benchmarked a server (Goal 4). My generator, parameterized loader, query results and checked overnight filter support Goals 5 and 6.
