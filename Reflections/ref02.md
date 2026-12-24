@@ -47,7 +47,7 @@ These checks show the scripts behave as documented. I still need to practise exp
 
 ## Help and extra work
 
-Smit, Chengpu Li and Sam Beza were my pod for this module. I worked on the ER scenarios and the study notes alongside them. Levis also helped me during this module, together with my pod.
+Smit, Chengpu Li and Sam Beza were my pod for this module. I worked on the ER scenarios and the study notes alongside them. Leviscus also helped me during this module, together with my pod.
 
 My other work: the four extra ER scenarios and the Machine–Sensor example (one-to-many) were my own additional work.
 

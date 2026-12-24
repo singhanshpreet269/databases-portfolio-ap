@@ -2,7 +2,7 @@
 
 [Back to Module 2](README.md) | [Back to main portfolio](../README.md)
 
-Done with my pod ([Smit](https://github.com/[username]/[repo]), [Champu](https://github.com/[username]/[repo]), [Sam Beza](https://github.com/[username]/[repo])) and, for Task C, with the neighbouring pod (Ian, Leviscus, Njeru and Sofia).
+Done with my pod ([Smit Vekariya](https://github.com/smitvekariyaa-code/databases-portfolio), [Chengpu Li](https://github.com/chengpuli-sketch/databases-portfolio), [Sam Beza](https://github.com/beza-brandt/Sem3-Database-Portfolio)) and, for Task C, with the neighbouring pod (Ian Okach, Leviscus Njeru and Chanbopha Rin).
 
 ## Task A: Study in the pod
 
@@ -33,10 +33,13 @@ Done with my pod ([Smit](https://github.com/[username]/[repo]), [Champu](https:/
 
 ### 4. LLM Q&A
 
-| Prompt | Summary of the answer | How I verified it (and where it was wrong) |
-|---|---|---|
-| [paste the prompt you really used] | [2 to 3 lines] | [how you checked it, and where it was wrong or vague] |
-| [paste a second prompt] | [2 to 3 lines] | [how you checked it, and where it was wrong or vague] |
+I used ChatGPT and Codex for this module. The exact prompts are not recorded here; this table shows what I used them for and how I checked the result (from [Reflection 2](../Reflections/ref02.md)).
+
+| What I used the LLM for | How I verified it |
+|---|---|
+| Queries that look for defects in `legacy.db` | Ran them on the real data; the output shows the orphan job, the duplicate part and the text price ([defects-results.txt](defects-results.txt)) |
+| The Pydantic and SQLAlchemy contract | Gave it deliberately bad input and read the errors ([contract-rejects-bad-data.txt](contract-rejects-bad-data.txt)) |
+| A one-to-many example | Executed it and counted, instead of only drawing it (see the `COUNT` proof below) |
 
 ### 5. My two best found ER sketches
 
@@ -44,11 +47,11 @@ Both are in [er-sketches.md](er-sketches.md). They were generated with an LLM, a
 
 **[Sketch 1: University registration](er-sketches.md#sketch-1-university-registration)**
 - Source: LLM-generated, redrawn in Mermaid.
-- What I learned from it: `ENROLLMENT` is a junction table between students and course offerings, and it also carries its own attribute (`grade`). [Edit if you learned something different.]
+- What I learned from it: `ENROLLMENT` is a junction table between students and course offerings, and it also carries its own attribute (`grade`).
 
 **[Sketch 2: Machine maintenance](er-sketches.md#sketch-2-machine-maintenance)**
 - Source: LLM-generated, redrawn in Mermaid.
-- What I learned from it: a breakdown report leads to work orders, and a machine keeps its history in a separate table instead of in columns. [Edit if you learned something different.]
+- What I learned from it: a breakdown report leads to work orders, and a machine keeps its history in a separate table instead of in columns.
 
 ## Task B: From words to sketch
 
@@ -165,4 +168,3 @@ We explained our study logs and sketches to each other and asked questions.
 - A natural key without `UNIQUE` is not a key.
 - Many-to-many relationships need a junction table, and a list in a column hides one.
 - Prove cardinalities with `COUNT` queries, not by looking at the drawing.
--

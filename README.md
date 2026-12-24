@@ -8,7 +8,7 @@ Winter Semester 2026/27
 
 This repository is my individual learning portfolio for the HSBI Databases module. There are no exams: each module has learning goals, and I show that I reached them with reproducible SQL and Python scripts, query plans, my own measurements and short reflections. I used an AI assistant (Claude) to help draft notes and code, and I check every claim against my own execution results. Coursework evidence is not represented as instructor grading.
 
-Last updated: 23 December 2026. Modules 1 to 6b, the final project (Module 7) and the Database Fair (Reflection 8) are documented below. The team's code is in the team repository; my reflections on it are here.
+Last updated: 24 December 2026. Modules 1 to 6b, the final project (Module 7) and the Database Fair (Reflection 8) are documented below. The team's code is in the team repository; my reflections on it are here.
 
 Quick navigation: [Course modules](#course-modules-and-evidence) · [Highlights](#highlights) · [Reproduction instructions](#quick-start-rebuild-everything) · [Pod and team](#pod-and-collaboration) · [Final project](#final-project-shelfwise-medical)
 
@@ -40,7 +40,7 @@ My personal profile and expectations are [here](Module01/README.md#task-personal
 
 **Module 5.** The normalized tables took 3,976 KB and the denormalized report table 10,832 KB (about 2.7×). One site update touched 1 row in 3NF but 4,000 rows in the report table. An index made the report query slower (92 ms with it, 53 ms without), and DuckDB ran the same join in about 12 ms.
 
-**Module 6a.** Moved a 2,000,000-row report from SQLite to Parquet and DuckDB: 78× faster on the dashboard query, 61× on the monthly query, and a 47× smaller file (2.39 MB against 112.51 MB). SQLite was about 2,500× faster on 1,000 single-row inserts, so everything that writes stays in SQLite. `refresh.py --check` rebuilds the Parquet and compares row count and checksum (it exits with status 1 on a mismatch). Scheduled, monitored refresh is a proposed design, not a running service.
+**Module 6a.** Moved a 2,000,000-row report from SQLite to Parquet and DuckDB: 78× faster on the dashboard query, 61× on the monthly query, and a 47× smaller file (2.39 MB against 112.51 MB). SQLite was about 2,500× faster on 1,000 single-row inserts, so everything that writes stays in SQLite. `refresh.py` rebuilds the Parquet, and `refresh.py --check` compares row count and checksum without rebuilding (it exits with status 1 on a mismatch). Scheduled, monitored refresh is a proposed design, not a running service.
 
 **Module 6b.** Proved that a SQLite JSON expression index is used with `json_extract(meta, '$.vendor')` (`SEARCH`) but not with `meta ->> 'vendor'` (`SCAN`). A 20,000-key session benchmark gave shelve 9.25 s to write and SQLite 0.026 s, though the methods differed (one key at a time against one transaction). The decision record assigns each Kortmann workload to an engine with evidence. A two-writer test showed SQLite refusing a second writer (`database is locked` after 279.7 ms) even on a different row.
 
@@ -95,13 +95,13 @@ uv run python Module06a/refresh.py --check      # verify the Parquet copy
 
 Smit and Chengpu are also my teammates in the final project (ShelfWise Medical): Smit did queries and indexes, Chengpu the cold-chain integrity next to my order-lifecycle integrity. Some teammates keep their portfolio repositories private, so a portfolio link can show "page not found" to anyone without access; the GitHub profile links always work.
 
-Smit, Chengpu and I helped each other during the modules. Levis also helped me in Module 2, and in Module 6b our student assistant Shruti helped me through the shared-server session. In Module 3 I compared my Plan Safari results with a neighbouring Task Pod (our conclusions matched) and read Roberto's Module 3 notes for a broader view of the index trade-offs.
+Smit, Chengpu and I helped each other during the modules. Leviscus also helped me in Module 2, and in Module 6b our student assistant Shruti helped me through the shared-server session. In Module 3 I compared my Plan Safari results with a neighbouring Task Pod (our conclusions matched) and read Roberto's Module 3 notes for a broader view of the index trade-offs.
 
 **Final project team:** ShelfWise Medical, Pod 06 merged with Pod 16, eight members: Leviscus Njeru, Roberto Navia Guillen, Erick Liebisch, Ian Okach, Chanbopha Rin, Smit Vekariya, Chengpu Li and me (integrity and transactions: order lifecycle, Pod 06 lead). Roles and portfolio links are in [Reflection 8](Reflections/ref08.md#pod-and-team-portfolios).
 
 ## Final project: ShelfWise Medical
 
-My team builds the Warehouse Inventory and Order Fulfilment System in the shared repository [shelfwise-db](https://github.com/shelfwise-medical/shelfwise-db). The team shares the work as follows:
+My team built the Warehouse Inventory and Order Fulfilment System in the shared repository [shelfwise-db](https://github.com/shelfwise-medical/shelfwise-db). The team shares the work as follows:
 
 | Role | Person |
 |---|---|

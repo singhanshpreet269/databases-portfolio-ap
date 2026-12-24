@@ -26,7 +26,7 @@
 I used an LLM to write the Task 1 query and to help with scripts and write-ups, and I did not accept any of it without testing. I ran every script myself and compared the output with the explanation I was given, and I wrote the relational algebra of the dashboard query myself (Task 4) as a check.
 
 ## Interaction with Peers & Instructors
-I worked on the pod study (relational algebra, clause order, plan vocabulary, and SQL injection) with my pod, and the notes are in [`sql-notes.md`](../Module03/sql-notes.md). My pod members were Smit Vekariya and Chengpu Li. For Task C I compared my Plan Safari results with a neighbouring pod: the scans matched, but the dashboard plans differed, which showed me that plans depend on the data and statistics, not only on the query.
+I worked on the pod study (relational algebra, clause order, plan vocabulary, and SQL injection) with my pod, and my own notes are in [`sql-notes.md`](../Module03/sql-notes.md). My pod members were Smit Vekariya, Chengpu Li and Sam Beza. For Task C I compared my Plan Safari results with a neighbouring pod: the scans matched, but the dashboard plans differed, which showed me that plans depend on the data and statistics, not only on the query.
 
 ## Help and Extra Work
 - **Help received and given:** I worked through the pod study with Smit and Chengpu, and we helped each other; I also read Roberto's Module 3 notes for a broader comparison.

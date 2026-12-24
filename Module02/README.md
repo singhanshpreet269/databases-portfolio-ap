@@ -4,7 +4,7 @@
 
 ## Summary
 
-In this  module I have  audited a deliberately flawed legacy maintenance database (`legacy.db`)in  which  I have  reconstructed the ER model it should have proved its integrity defects with queries, and wrote the corrected schema as an executable data contract in Python.
+In this module I audited a deliberately flawed legacy maintenance database (`legacy.db`). I reconstructed the ER model it should have had, proved its integrity defects with queries, and wrote the corrected schema as an executable data contract in Python.
 
 ## Learning Goals
 
@@ -23,7 +23,7 @@ Goals from the [Module 2 workbook](https://github.com/iotempire/iotempire-teachi
 | 1. Reconstruct an ER/EER model from an undocumented SQL schema | [Task 1](#task-1-reconstruct-the-er-model) | [er-audit.md](er-audit.md), [ER diagram](pictures/er-diagram.png), [cardinality-proof.txt](cardinality-proof.txt) | Done: cardinalities proved by counting |
 | 2. Identify integrity defects with queries | [Task 2](#task-2-find-the-integrity-defects-with-queries) | [defects.py](defects.py), [defects-results.txt](defects-results.txt) | Done: five defects proved |
 | 3. Relationship vs. attribute, surrogate vs. natural key, and justify | [Task 1](#task-1-reconstruct-the-er-model), [pod study](#pod-study-tasks-a-to-c) | [er-audit.md](er-audit.md), [er-sketches.md](er-sketches.md), [study-log.md](study-log.md) | Done in Task 1 and the pod study; the inheritance stretcher (Task 4) has no separate evidence file |
-| 4. Express the schema as a code-first data contract (Pydantic / SQLAlchemy) | [Task 3](#task-3-write-the-data-contract-in-code) | [contract.py](contract.py), [emitted-ddl.txt](emitted-ddl.txt), [contract-rejects-bad-data.txt](contract-rejects-bad-data.txt) | Done: the contract rejects bad data in a test |
+| 4. Express the schema as a code-first data contract (Pydantic / SQLAlchemy) | [Task 3](#task-3-write-the-data-contract-in-code) | [contract.py](contract.py), [emitted-ddl.txt](emitted-ddl.txt), [contract-rejects-bad-data.txt](contract-rejects-bad-data.txt) | Done: the contract rejects bad data in a test; the saved output covers the Pydantic side, the database side is only in the emitted DDL |
 | 5. Write the requirements the schema forgot | [Task 3](#task-3-write-the-data-contract-in-code) | [er-audit.md](er-audit.md), [contract.py](contract.py) | Done: each rule placed in the app or in the database |
 
 ## Pod study (Tasks A to C)

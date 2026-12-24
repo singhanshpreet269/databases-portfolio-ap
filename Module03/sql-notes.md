@@ -1,6 +1,8 @@
 [← Back to Portfolio Overview](../README.md) | [Module 3](README.md)
 
-Task A: Plan safari on legacy.db
+# Module 3: SQL notes
+
+## Task A: Plan safari on legacy.db
 
 Legacy DB has no PKs, no unique columns, no indexes, so my prediction was SCAN for all three queries. Confirmed: technician, machine and LIKE '%ei%' all showed SCAN.
 Added ix_job_tech on maint_job(technician). Only the technician = 'Beier' query changed, to SEARCH using ix_job_tech.
@@ -8,15 +10,16 @@ The machine query uses a different table, and a leading % in LIKE can’t use an
 Tried to break it: WHERE lower(technician) = 'beier' went back to SCAN, because the function hides the stored values from the index.
 Takeaway: an index only helps when the query matches how the index is stored. Two of three queries got nothing from it, and those negatives taught me the most.
 
-Task B: Algebra check
+## Task B: Algebra check
 
 Query: SELECT * FROM maint_job WHERE technician = 'Beier'
 Algebra: σ_{technician = ‘Beier’}(maint_job). σ comes from WHERE, the relation from FROM, and there is no π because SELECT * keeps all columns.
 My own version vs. Claude's: same. Asked on 23 December 2026, Claude also gave σ_{technician = 'Beier'}(maint_job): one selection on the whole relation and no projection, because SELECT * keeps every column.
 Link to Task A: σ is the step an index speeds up. Without it SQLite scans the whole table, with it SQLite searches directly (SCAN → SEARCH).
-using the table from my last message, plus the upper() plan. A an index helps only when the WHERE matches how the index is built. The wrong table, a function around the column, or a leading % all bring back SCAN.
+Takeaway: an index helps only when the WHERE matches how the index is built. The wrong table, a function around the column, or a leading % all bring back SCAN.
 
 When we type commands in sqlite3, enter them one at a time and press Enter after each. Pasting several lines at once is what caused the merged line.
+
 ## Task 2: Index benchmark (two runs, SQLite 3.53.4)
 
 Median ms, run 1 / run 2 ([`bench-output.txt`](bench-output.txt), [`bench-output-run2.txt`](bench-output-run2.txt)):
@@ -30,6 +33,7 @@ Median ms, run 1 / run 2 ([`bench-output.txt`](bench-output.txt), [`bench-output
 | + `ordered_on` | 161.6 / 327.0 | 0.29 / 0.62 | 18.0 / 18.7 | 14.6 / 13.9 |
 | + `orderline_order` | 2496.0 / 1641.0 | 0.39 / 0.19 | 12.7 / 13.0 | 7.9 / 10.1 |
 | + `orderline_product` | 1589.0 / 2502.5 | 0.22 / 0.35 | 0.098 / 0.142 | 8.9 / 13.8 |
+
 ## Task 5 (stretcher): Late orders per customer
 
 I rewrote the GROUP BY report as a correlated subquery and as a window function (`COUNT(*) OVER (PARTITION BY customer_id)`). `task5_bench.py` runs all three (median of 3 runs, SQLite 3.53.4); all three return identical rows (400 customers).

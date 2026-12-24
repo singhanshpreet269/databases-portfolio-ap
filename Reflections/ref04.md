@@ -28,7 +28,7 @@
 - **What does an unconstrained table accept?** In Task A the plain table accepted all five junk rows (including an infinite value from `'1e999'`), and the constrained twin rejected most of them, which is the clearest way I found to see what a schema buys.
 
 ## 5. How I Verified AI Suggestions
-I treated any LLM-written SQL as a draft. I checked constraints by actively trying to break them, and I checked the `UPSERT` by running the ingest twice and comparing the row counts. One point I did not take on trust was how `CHECK` treats `NULL`: a general description says `CHECK` rejects bad values, but my Task A run showed that a `NULL` metric value is accepted, because `NULL` makes the condition unknown, not false. Only `NOT NULL` blocks it.
+I treated any LLM-written SQL as a draft. I checked constraints by actively trying to break them, and I checked the `UPSERT` by running the ingest twice and comparing the row counts. One point I did not take on trust was how `CHECK` treats `NULL`: a general description says `CHECK` rejects bad values, but my Task A run showed that a `NULL` in the `value` column is accepted, because `NULL` makes the condition unknown, not false. Only `NOT NULL` blocks it.
 
 ## 6. Interaction with Peers & Instructors
 My pod (Smit, Chengpu and I) ran Task A on our own machines and compared the results, then discussed the constraints for Task B; the notes are in [`integrity-notes.md`](../Module04/integrity-notes.md). We agreed that `CHECK` with `NULL` values was the most counterintuitive constraint to get right.

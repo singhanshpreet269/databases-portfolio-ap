@@ -20,7 +20,7 @@
 
 Questions the other pod will ask, with my answer:
 
-1. **Which row has no measurement behind it?** The concurrent-users row until I do Task 1. The ingest row has Module 4 evidence, but I did not test a real crash, so "a commit survives a crash" rests on SQLite's ACID guarantee and not on my own crash test.
+1. **Which row has no measurement behind it?** The PostgreSQL half of the concurrent-users row: I measured only the SQLite side (Task 1). The ingest row has Module 4 evidence, but I did not test a real crash, so "a commit survives a crash" rests on SQLite's ACID guarantee and not on my own crash test.
 2. **Where does your choice duplicate data, and who updates it?** The Parquet file duplicates `report_history`. [`refresh.py`](../Module06a/refresh.py) rebuilds it and `--check` compares row count and total.
 3. **What breaks if two people write at the same time?** In SQLite, the second writer is refused with `database is locked` once its timeout runs out, even when it updates a different row: in my test it failed after 279.7 ms with a 0.2 s timeout ([`task1-results.txt`](task1-results.txt)). I did not capture the PostgreSQL session, so I can only say from the course material that a server database locks individual rows instead.
 4. **Why is this a database and not three spreadsheets?** A database enforces rules on every write (types, `UNIQUE`, `CHECK`, foreign keys), makes retries safe with `UPSERT`, keeps a change atomic when a crash happens halfway, and finds rows quickly with indexes. A spreadsheet checks none of this: a replayed sensor batch would simply be pasted in twice.

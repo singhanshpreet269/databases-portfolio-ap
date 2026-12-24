@@ -76,7 +76,7 @@ Total wall time: 0.018 s (re-run on 23 December 2026, because the first saved ou
 **Findings**
 - The scan's `Projections:` lists 4 columns (`machine_id`, `site`, `technician`, `part_price`), not 7. The column store never read the other three, which is the proof it read less data.
 - 2,000,000 rows go in and 350 groups come out, so the work is moving rows, not producing output.
-- `HASH_GROUP_BY` shows the largest operator time (0.12 s).
+- `HASH_GROUP_BY` shows the largest operator time (0.11 s).
 - `EXPLAIN ANALYZE` is a measurement that runs the query; `EXPLAIN QUERY PLAN` is a prediction. I would show a manager the measurement.
 
 ## Task 5: The boundary

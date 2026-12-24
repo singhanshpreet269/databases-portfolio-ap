@@ -1,4 +1,4 @@
-# # Module03: LLM-Assisted SQL & Query Profiling
+# Module 3: LLM-Assisted SQL & Query Profiling
 
 [← Back to Portfolio Overview](../README.md) | [Module 03 Reflection Log (`ref03.md`)](../Reflections/ref03.md)
 
@@ -30,7 +30,7 @@ Goals from the [Module 3 workbook](https://github.com/iotempire/iotempire-teachi
 | `bench.py`, `bench-output.txt`, `bench-output-run2.txt` | Task 2: benchmark script and the output of two runs |
 | `injection_demo.py`, `injection-output.txt` | Task 3: injection drill and its output |
 | `task5_bench.py`, `task5-output.txt` | Task 5: three versions of one report, with plans and timings |
-| `sql-notes.md` | Notes, curiosities with sources, and the pod comparison |
+| `sql-notes.md` | Notes for Tasks A, B, 2 and 5, and curiosities with sources |
 
 `warehouse.db` is generated and git-ignored, so it is not in the repository.
 
@@ -166,7 +166,7 @@ I rewrote the `GROUP BY` report as a correlated subquery and as a window functio
 
 ## Task C: Comparison with another pod
 
-- **Who and what we swapped:** I compared my Plan Safari observations and learning outcomes with a neighbouring Task Pod, and our conclusions matched. I also read Roberto's Module 3 notes for a broader example of the index trade-offs, and kept his benchmark results separate from mine. Within my own pod (Smit, Chengpu Li and Sam Beza) we split the four study workstreams in [`sql-notes.md`](./sql-notes.md): relational algebra, clause order, plan vocabulary, and index and injection edge cases.
+- **Who and what we swapped:** I compared my Plan Safari observations and learning outcomes with a neighbouring Task Pod, and our conclusions matched. I also read Roberto's Module 3 notes for a broader example of the index trade-offs, and kept his benchmark results separate from mine. Within my own pod (Smit, Chengpu Li and Sam Beza) we split four study workstreams: relational algebra, clause order, plan vocabulary, and index and injection edge cases. My own notes are in [`sql-notes.md`](./sql-notes.md).
 - **SQLite versions:** my benchmark script reported SQLite 3.53.4, and my later checks ran on 3.53.1.
 - **Did the plans match?** For the Plan Safari, yes: a scan stayed a scan until an index matched the query. For the dashboard query they did not. A pod mate's baseline plan showed `SCAN o` with automatic covering indexes on `c` and `p`, while mine showed `SCAN ol` followed by primary-key searches. I have not yet found the cause. Table definitions or SQLite version are the first things to check.
 - **What surprised us most:** that adding `ix_orderline_order` changed the dashboard plan and made it about 10× slower.
