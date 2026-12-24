@@ -93,8 +93,8 @@ IoT means physical devices with sensors that collect data and exchange it over a
 - Shell tour: [shell-tour.txt](shell-tour.txt) and [tour.sql](tour.sql)
 - Most useful dot-command: `.schema`, because it shows how a table was built without needing the original code.
 
-**Task 5: SQL Island** (played by Claude at my request, not by me)
-- [sql-island.md](sql-island.md): all 21 questions with the accepted queries, and the certificate of completion (ID e59228663e).
+**Task 5: SQL Island**
+- [sql-island.md](sql-island.md): my certificate of completion (ID 8e739f45ee) and what I practised.
 
 **Story seed** (drafted with Claude from my own Module 1 results)
 - [story-seed.md](story-seed.md): Kai Lehmann at Wittkamp decides which CNC machine gets the next maintenance slot; the first query counts vibration alarms per machine.

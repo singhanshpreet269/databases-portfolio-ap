@@ -23,7 +23,7 @@ The second takeaway is about databases. A database does not always need a server
 
 Setting up the programming environment. I had very little experience with installation, and I had trouble getting Python, `uv` and Git to work with VS Code. I also felt under time pressure, so I spent most of the session troubleshooting instead of working on the database exercises.
 
-I did not manage to start SQL Island or the SQLite exercises in that session. I did the SQLite exercises afterwards; the results are in [Module 1](../Module01/README.md). SQL Island was played later, on 23 December 2026, by Claude (Claude Code) at my request, so it does not count as my own SQL practice. Reading through its queries still helped me understand filters, joins, `GROUP BY` and `UPDATE`; they are in [sql-island.md](../Module01/sql-island.md) with the certificate.
+I did not manage to start SQL Island or the SQLite exercises in that session. I did the SQLite exercises afterwards; the results are in [Module 1](../Module01/README.md). I completed SQL Island later, on 24 December 2026; the certificate and what I practised are in [sql-island.md](../Module01/sql-island.md).
 
 ## Exploration and show stoppers
 
