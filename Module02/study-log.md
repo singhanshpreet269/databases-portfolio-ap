@@ -2,7 +2,7 @@
 
 [Back to Module 2](README.md) | [Back to main portfolio](../README.md)
 
-Done with my pod ([Smit Vekariya](https://github.com/smitvekariyaa-code/databases-portfolio), [Chengpu Li](https://github.com/chengpuli-sketch/databases-portfolio), [Sam Beza](https://github.com/beza-brandt/Sem3-Database-Portfolio)) and, for Task C, with the neighbouring pod (Ian Okach, Leviscus Njeru and Chanbopha Rin).
+Done with my pod ([Smit Vekariya](https://github.com/smitvekariyaa-code/databases-portfolio), [Chengpu Li](https://github.com/chengpuli-sketch/databases-portfolio), [Sam Beza](https://github.com/beza-brandt/Sem3-Database-Portfolio)) and, for Task C, with the neighbouring pod (Erick Liebisch, Roberto Navia Guillen, Ian Okach, Leviscus Njeru and Chanbopha Rin).
 
 ## Task A: Study in the pod
 

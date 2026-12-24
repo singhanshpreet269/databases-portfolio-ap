@@ -4,7 +4,7 @@
 B.Eng. Industrial Engineering | Hochschule Bielefeld (HSBI)
 Winter Semester 2026/27
 
-**Course:** Databases (DBS, module 3386), HSBI Gütersloh, taught by Prof. Dr. Ulrich Norbisrath · Course workbook: [syllabus](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/syllabus.md) · [module index](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/modules/00-index.md)
+**Course:** Databases (DBS), HSBI Gütersloh, taught by Prof. Dr. Ulrich Norbisrath · Course workbook: [syllabus](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/syllabus.md) · [module index](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/modules/00-index.md)
 
 This repository is my individual learning portfolio for the HSBI Databases module. There are no exams: each module has learning goals, and I show that I reached them with reproducible SQL and Python scripts, query plans, my own measurements and short reflections. I used an AI assistant (Claude) to help draft notes and code, and I check every claim against my own execution results. Coursework evidence is not represented as instructor grading.
 
