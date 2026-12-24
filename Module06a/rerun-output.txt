@@ -1,0 +1,26 @@
+Rerun by Claude (Claude Code) on 24 December 2026, in a copy of the folder.
+=== 06a/check
+sqlite : 2000000 21000000.0
+parquet: 2000000 21000000.0
+MATCH
+sqlite file MB : 112.51
+parquet file MB: 2.46
+=== 06a/race
+dashboard  sqlite  1789.9 ms [1695.6-1870.3]   duckdb   25.9 ms [23.2-32.2]     69.2x
+monthly    sqlite  1401.2 ms [1387.2-1505.4]   duckdb   35.0 ms [23.4-62.0]     40.0x
+=== 06a/boundary
+inserts sqlite      2.3 ms | duckdb   4587.7 ms | duckdb executemany   4546.5 ms
+lookups sqlite      1.7 ms | duckdb   1742.0 ms
+=== 06a/plan_sqlite
+(6, 0, 216, 'SCAN report_history')
+(10, 0, 0, 'USE TEMP B-TREE FOR GROUP BY')
+=== refresh --check
+sqlite : rows=2000000 sum=21000000.0
+parquet: rows=2000000 sum=21000000.0
+OK | rows=2000000 checksum=21000000.0 parquet=2.46 MB elapsed=199 ms
+exit 0
+=== refresh --check after one price in the copied history.db was raised by 1
+sqlite : rows=2000000 sum=21000001.0
+parquet: rows=2000000 sum=21000000.0
+MISMATCH | rows=2000000 checksum=21000000.0 parquet=2.46 MB elapsed=185 ms
+exit 1

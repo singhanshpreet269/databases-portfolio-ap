@@ -24,3 +24,5 @@ I moved the month-end report from SQLite to a Parquet file read by DuckDB, and m
 | [boundary.py](boundary.py) | Single-row inserts and lookups |
 | [zstd_copy.py](zstd_copy.py), [zstd_race.py](zstd_race.py), [zstd_race_output.txt](zstd_race_output.txt) | zstd copy and its timing |
 | [refresh.py](refresh.py) | Rebuild the Parquet file, or compare only with `--check` |
+| [rerun-output.txt](rerun-output.txt) | Check, race, boundary, SQLite plan and refresh check run again on 24 December 2026 |
+| [../Module06b/reference-notes.md](../Module06b/reference-notes.md) | Study page for Modules 6a and 6b: terms, numbers, questions, sources |

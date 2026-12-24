@@ -22,3 +22,5 @@ I tested a JSON column, a key-value store and two writers on one SQLite file, an
 | [task1_concurrency.py](task1_concurrency.py), [task1-results.txt](task1-results.txt) | Two writers on one file |
 | [json_bench.py](json_bench.py), [json_bench_output.txt](json_bench_output.txt) | JSON column and expression index |
 | [kv_compare.py](kv_compare.py) | Key-value benchmark |
+| [rerun-output.txt](rerun-output.txt) | The scripts run again on 24 December 2026 |
+| [reference-notes.md](reference-notes.md) | Study page for Modules 6a and 6b: terms, numbers, questions, sources |

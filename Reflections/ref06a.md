@@ -30,6 +30,23 @@ My machine was slower than the reference numbers in the module, and the `execute
 - I did not time the dashboard query on the zstd file at first. Added on 24 December 2026 with Claude: it is as fast as snappy (about 14.5 ms for both), so zstd only saves space here ([output](../Module06a/zstd_race_output.txt)).
 - I want to know which workload in my final project sits closest to the single-row boundary. I have not decided yet.
 
+## How I verified AI suggestions
+
+I used Claude to help draft notes and code in this portfolio. On 24 December 2026 I had Claude run the scripts again and compare the results with my notes ([output](../Module06a/rerun-output.txt)).
+
+| Claim in my notes | My first run | Rerun | Holds? |
+|---|---|---|---|
+| Same data in SQLite and Parquet | 2,000,000 rows, 21,000,000.0 | the same | Yes |
+| DuckDB is faster on the dashboard query | 78× | 69× | Yes |
+| DuckDB is faster on the monthly query | 61× | 40× | Yes, but the factor moves a lot |
+| SQLite is faster on single-row inserts | about 2,500× | about 2,000× | Yes |
+| `executemany` helps DuckDB a little | 1.3× | no real gain (4,547 ms against 4,588 ms) | Only the conclusion: it does not close the gap |
+| `refresh.py --check` finds a wrong value | not tested | one price raised by 1 gives `MISMATCH`, exit status 1 | Yes, now tested |
+
+**What was wrong:** a review on 23 December found that the saved query plan was an empty file, although the notes already described the plan. It was run again and the notes now match the [output](../Module06a/plan_output.txt).
+
+**Lesson:** the direction of each result is stable, the exact factor is not. So I should say "roughly 40 to 80× faster" and not rely on one number.
+
 ## Helping a school student
 
 A younger school student came to the database lecture, and I helped them find and fix the errors in their work. Explaining an error to someone else made me say out loud what a message actually means, instead of just fixing it. It also showed me that I debug the same way each time: read the exact error message first, then check the data or the command, and only then change code. That is what I did with my own problems in this module, for example when the terminal stayed stuck at the `>>` prompt after a broken quote, and when I checked that SQLite and Parquet matched before timing anything.

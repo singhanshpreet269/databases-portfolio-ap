@@ -30,6 +30,23 @@ That an operator which looks like shorthand (`->>`) turns a `SEARCH` into a `SCA
 - I did not test a real crash, so "a commit survives a crash" rests on SQLite's ACID guarantee and not on my own test.
 - The pod swap and defence of the decision record are done: I defended it with the questions and answers in the [decision record](../Module06b/decision-record.md).
 
+## How I verified AI suggestions
+
+The ACID, BASE and CAP section in the [notes](../Module06b/notes.md) was drafted with Claude from my measurements. On 24 December 2026 I had Claude run the scripts again and compare the results with my notes ([output](../Module06b/rerun-output.txt)).
+
+| Claim in my notes | My first run | Rerun | Holds? |
+|---|---|---|---|
+| A second writer is refused, even on another row | after 279.7 ms | after 293.6 ms | Yes |
+| `json_extract` uses the index, `->>` does not | `SEARCH` / `SCAN` | the same | Yes |
+| SQLite writes 20,000 keys faster | 0.026 s against 9.25 s | 0.047 s against 9.64 s | Yes |
+| `shelve` reads single keys faster | about 5× (0.098 s against 0.537 s) | about 13× (0.181 s against 2.337 s) | Yes, but the factor moves a lot |
+
+Even in the slower rerun one SQLite lookup takes about 0.12 ms, so my choice of SQLite for dashboard sessions stays the same.
+
+**What was wrong:** the decision record said the Module 4 alarm trigger costs about 25%, from only 3 runs. A repeated benchmark with 30 runs gave about 95% ([output](../Module04/bench-repeat-output.txt)). The decision stays the same, because that is only 1.3 µs per insert.
+
+**Lesson:** the query plans and the lock came out the same both times, the timings did not. A decision should rest on what stays the same.
+
 ## Link to the final project
 
 The two-writer test became the team's question in ShelfWise: several programs (sensors, receiving, picking) write to one SQLite file. Roberto's T-34 test answered it with the same idea at a larger scale: with WAL, `busy_timeout` 5000 ms and `BEGIN IMMEDIATE`, 0 of 3,906 writes were refused, so the team kept SQLite instead of moving to PostgreSQL. My own triggers in ShelfWise (T-30, T-36) also rely on one writer at a time.
