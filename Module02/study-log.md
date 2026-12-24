@@ -33,13 +33,50 @@ Done with my pod ([Smit Vekariya](https://github.com/smitvekariyaa-code/database
 
 ### 4. LLM Q&A
 
-I used ChatGPT and Codex for this module. The exact prompts are not recorded here; this table shows what I used them for and how I checked the result (from [Reflection 2](../Reflections/ref02.md)).
+I used ChatGPT and Codex for this module. The exact prompts from October are not recorded here; this table shows what I used them for and how I checked the result (from [Reflection 2](../Reflections/ref02.md)).
 
 | What I used the LLM for | How I verified it |
 |---|---|
 | Queries that look for defects in `legacy.db` | Ran them on the real data; the output shows the orphan job, the duplicate part and the text price ([defects-results.txt](defects-results.txt)) |
 | The Pydantic and SQLAlchemy contract | Gave it deliberately bad input and read the errors ([contract-rejects-bad-data.txt](contract-rejects-bad-data.txt)) |
 | A one-to-many example | Executed it and counted, instead of only drawing it (see the `COUNT` proof below) |
+
+**Prompt 1: predict a query result (asked on 24 December 2026)**
+
+*Prompt to ChatGPT (suggested by Claude):* "In SQLite, unit_price is TEXT with the values '12.50', '48.00', '9.90', '9.90'. Which rows does WHERE unit_price < '15' return, and why?"
+
+*Summary of the answer:* only `'12.50'`, because SQLite compares text character by character and `'9'` sorts after `'1'`. For a numeric comparison it suggested `CAST(unit_price AS REAL) < 15`, which should return 12.50, 9.90 and 9.90.
+
+*How I verified it:* I ran both queries on `legacy.db` in my own terminal.
+
+| Query | Result |
+|---|---|
+| `SELECT part_no, unit_price FROM part WHERE unit_price < '15'` | P-1001 (12.50) |
+| `SELECT part_no, unit_price FROM part WHERE CAST(unit_price AS REAL) < 15` | P-1001 (12.50), P-1003 (9.90), P-1003 (9.90) |
+
+*Was it right?* Yes, both predictions matched. What the answer did not mention is that the same price appears twice because part `P-1003` is stored twice, which is a separate defect. `CAST` repairs the query, but not the table: the real fix is a numeric price column and a unique part number.
+
+**Prompt 2: find the defects from the schema alone (asked on 24 December 2026)**
+
+*Prompt to ChatGPT (suggested by Claude):* "Here is an old SQLite schema with no keys: machine(machine_name TEXT, serial_no TEXT, site TEXT, installed TEXT), part(part_no TEXT, description TEXT, unit_price TEXT), maint_job(job_id INTEGER, machine_name TEXT, technician TEXT, done_on TEXT, parts_used TEXT). Which data problems could be hidden here? Give me one SQL query for each problem so I can check it myself."
+
+*Summary of the answer:* 15 possible problems with one query each, and a list of schema improvements such as keys, a `job_part` table and prices stored as numbers.
+
+*How it was verified:* I ran all 15 queries on `legacy.db` in my own terminal ([queries](llm-defect-queries.sql), [output](llm-defect-output.txt)). The result was compared with the five defects I had already proved ([defects-results.txt](defects-results.txt)). Claude put the queries into one file and helped with the comparison and the wording.
+
+| My defect | Found by ChatGPT's queries? |
+|---|---|
+| Orphan job 3 (`cnc-05`) | Yes, query 6 |
+| Duplicate part `P-1003` | Yes, query 3 |
+| Price stored as text | **No:** query 7 returns no rows |
+| Install date `unknown` | Yes, query 8 |
+| Comma-separated parts list | Yes, query 13 (job 1) |
+
+*Was it right?* Mostly. ChatGPT found four of the five defects without seeing the data. It missed the price.
+
+*Why query 7 is empty:* the query asks "does this price look like a number?" All my prices do, so it finds nothing. But the problem is not how the prices look, it is how they are stored. They are text, so SQLite sorts them like words, and `'9.90'` comes after `'15'`. You only see this when you compare two prices (see prompt 1). ChatGPT did name "Prices stored as TEXT" as a design problem, but its query cannot show it.
+
+*What I take from it:* a check that finds nothing does not prove that the data is fine. It only proves that this one question found nothing.
 
 ### 5. My two best found ER sketches
 

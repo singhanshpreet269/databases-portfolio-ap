@@ -1,0 +1,20 @@
+== 1. Duplicate machine serial numbers
+== 2. Duplicate machine names
+== 3. Duplicate part numbers
+P-1003|2
+== 4. Duplicate job IDs
+== 5. Missing or blank serial numbers
+== 6. Jobs referencing nonexistent machines
+3|cnc-05|Beier|2026-02-20|P-1001
+== 7. Invalid or negative part prices
+== 8. Invalid installation dates
+RANDOM-NAME|SN-90000|Gütersloh|unknown
+== 9. Invalid maintenance dates
+== 10. Maintenance before installation
+== 11. Inconsistent machine names
+== 12. Missing technician names
+== 13. Multiple part numbers in one field
+1|cnc-01|Beier|2026-01-08|P-1001,P-1002
+== 14. Missing job IDs
+== 15. Duplicate maintenance records
+== done

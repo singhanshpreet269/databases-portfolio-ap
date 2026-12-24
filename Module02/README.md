@@ -32,7 +32,7 @@ Proves: [LG1](#lg1), [LG3](#lg3)
 
 - **Tasks A and B (study, words to sketch):** done with my pod: [Smit Vekariya](https://github.com/smitvekariyaa-code/databases-portfolio), [Chengpu Li](https://github.com/chengpuli-sketch/databases-portfolio) and [Sam Beza](https://github.com/beza-brandt/Sem3-Database-Portfolio). They cover my references, what I googled, LLM Q&A with how I verified each answer, my two best found ER sketches, and four drawn examples (1:1, 1:n, m:n, entity vs. attribute) with one `CREATE TABLE` and `COUNT` proof.
 - **Task C (explain and share):** done with the neighbouring pod, including [Ian Okach](https://github.com/Okach81/Databases_ianportfolio), [Leviscus Njeru](https://github.com/leviscusgnjeru/databases) and [Chanbopha Rin](https://github.com/chanbopharin/databasepractice). We explained our study logs to each other, agreed on the most important points, and shared one image in Discord. The "Agreed learning (pod discussion)" section is in my study log.
-- Files: [study-log.md](study-log.md)
+- Files: [study-log.md](study-log.md), [llm-defect-queries.sql](llm-defect-queries.sql), [llm-defect-output.txt](llm-defect-output.txt)
 - Some of these portfolio repositories are private, so a link can show "page not found" to anyone without access.
 
 ## Task 1: Reconstruct the ER model
