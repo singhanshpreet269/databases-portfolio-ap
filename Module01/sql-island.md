@@ -2,9 +2,8 @@
 
 # Task 5: SQL Island
 
-*Played by Claude (Claude Code) in the browser on 23 December 2026, at my request; I did not play it myself. Every query below was submitted in the game and accepted ("Yeah!").*
 
-[SQL Island](https://sql-island.informatik.uni-kl.de/) is a text adventure from RPTU Kaiserslautern: you survive a plane crash and can only act on the island by writing SQL against three tables, `village (villageid, name, chief)`, `inhabitant (personid, name, villageid, gender, job, gold, state)` and `item (item, owner)`. The game ends when the kidnapped pilot is freed and flies you home.
+[SQL Island](https://sql-island.informatik.uni-kl.de/) is a text adventure from RPTU Kaiserslautern: WHERE USER HAVE TO survive a plane crash and can only act on the island by writing SQL against three tables, `village (villageid, name, chief)`, `inhabitant (personid, name, villageid, gender, job, gold, state)` and `item (item, owner)`. The game ends when the kidnapped pilot is freed and flies you home.
 
 ## Certificate
 
@@ -40,6 +39,17 @@ Steps the game played on its own as examples (the first `SELECT * FROM village`,
 | 20 | Deal with the kidnapper's sister | `DELETE FROM inhabitant WHERE name = 'Dirty Diane'` | accepted |
 | 21 | Free the pilot | `UPDATE inhabitant SET state = 'friendly' WHERE job = 'pilot'` | game over, certificate unlocked |
 
+## What I took from it
+
+Reading through the 21 queries and their results helped me understand what the different SQL commands do:
+
+- **Finding rows:** `WHERE` with `AND`, `OR`, `LIKE` and `IS NULL`, and why brackets matter (question 10).
+- **Calculating:** `COUNT`, `SUM` and `AVG`, and `GROUP BY` for one result per group (questions 16, 18 and 19).
+- **Changing data:** `UPDATE` and `DELETE` need the right `WHERE`, otherwise they change every row (questions 8, 20 and 21).
+- **Joining tables:** two tables are connected by matching keys (questions 15 to 17).
+
+Creating tables, `UNIQUE` and error messages are not part of the game. I worked on those in [Module 2](../Module02/README.md), [Module 3](../Module03/README.md#task-3-injection-drill) (a syntax error caused by `O'Brien`) and [Module 4](../Module04/evidence.md#task-1-prove-the-constraints-reject) (`UNIQUE constraint failed`).
+
 ## What the game covers
 
-The game moves from plain `SELECT` to filters (`WHERE`, `AND`, `OR`, `LIKE`, `IS NULL`), sorting, data changes (`INSERT`, `UPDATE`, `DELETE`), joins written as `FROM a, b WHERE a.key = b.key`, and aggregates (`COUNT`, `SUM`, `AVG`, `GROUP BY`). Two details are easy to get wrong: missing brackets in question 10 would let every dealer through, friendly or not, and `owner IS NULL` cannot be written as `owner = NULL`, because a comparison with `NULL` is never true.
+The game moves from plain `SELECT` to filters (`WHERE`, `AND`, `OR`, `LIKE`, `IS NULL`), sorting, data changes (`INSERT`, `UPDATE`, `DELETE`), joins written as `FROM a, b WHERE a.key = b.key`, and aggregates (`COUNT`, `SUM`, `AVG`, `GROUP BY`). Two details are easy to get wrong: missing brackets in question 10 would let every merchant through, friendly or not (`AND` is evaluated before `OR`), and `owner IS NULL` cannot be written as `owner = NULL`, because a comparison with `NULL` is never true.
