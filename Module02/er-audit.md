@@ -33,7 +33,7 @@ erDiagram
 
 ## What each defect breaks in production
 
-*This section and the next were written up with Claude (Claude Code) on 24 December 2026 from [defects-results.txt](defects-results.txt) and [contract.py](contract.py).*
+*This section and the next were written up with Claude (Claude Code) on 24 December 2026 from [defects-results.txt](defects-results.txt) and [contract.py](contract.py). The database rules were tested in [contract-db-output.txt](contract-db-output.txt).*
 
 | Defect | Evidence | What breaks |
 |---|---|---|

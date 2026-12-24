@@ -1,0 +1,13 @@
+OK  valid machine                            accepted  
+OK  same serial number again                 rejected  UNIQUE constraint failed: machine.serial_no
+OK  valid part                               accepted  
+OK  same part number again                   rejected  UNIQUE constraint failed: part.part_no
+OK  job for a machine that does not exist    rejected  FOREIGN KEY constraint failed
+OK  job without a date                       rejected  NOT NULL constraint failed: maint_job.done_on
+OK  valid job                                accepted  
+OK  valid job part                           accepted  
+OK  same part twice on one job               rejected  UNIQUE constraint failed: job_part.job_id, job_part.part_no
+OK  part that does not exist on a job        rejected  FOREIGN KEY constraint failed
+OK  install date 'unknown'                   accepted  
+OK  price 'abc'                              accepted  
+12/12 as expected

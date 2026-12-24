@@ -1,0 +1,15 @@
+== run 1
+SQLite 3.53.1, 10000 inserts, 30 runs each
+with trigger     median   26.3 ms  [25.1-30.8]
+without trigger  median   13.4 ms  [12.3-16.1]
+trigger cost       12.9 ms per 10,000 rows = 97% = 1.3 us per insert
+== run 2
+SQLite 3.53.1, 10000 inserts, 30 runs each
+with trigger     median   25.7 ms  [24.6-27.3]
+without trigger  median   13.2 ms  [12.3-18.7]
+trigger cost       12.6 ms per 10,000 rows = 95% = 1.3 us per insert
+== run 3
+SQLite 3.53.1, 10000 inserts, 30 runs each
+with trigger     median   25.9 ms  [24.7-29.0]
+without trigger  median   13.3 ms  [12.4-15.7]
+trigger cost       12.6 ms per 10,000 rows = 94% = 1.3 us per insert

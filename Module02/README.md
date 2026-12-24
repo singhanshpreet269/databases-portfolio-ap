@@ -22,8 +22,8 @@ Goals from the [Module 2 workbook](https://github.com/iotempire/iotempire-teachi
 |---|---|---|---|
 | 1. Reconstruct an ER/EER model from an undocumented SQL schema | [Task 1](#task-1-reconstruct-the-er-model) | [er-audit.md](er-audit.md), [ER diagram](pictures/er-diagram.png), [cardinality-proof.txt](cardinality-proof.txt) | Done: cardinalities proved by counting |
 | 2. Identify integrity defects with queries | [Task 2](#task-2-find-the-integrity-defects-with-queries) | [defects.py](defects.py), [defects-results.txt](defects-results.txt) | Done: five defects proved |
-| 3. Relationship vs. attribute, surrogate vs. natural key, and justify | [Task 1](#task-1-reconstruct-the-er-model), [pod study](#pod-study-tasks-a-to-c) | [er-audit.md](er-audit.md), [er-sketches.md](er-sketches.md), [study-log.md](study-log.md) | Done in Task 1 and the pod study; the inheritance stretcher (Task 4) has no separate evidence file |
-| 4. Express the schema as a code-first data contract (Pydantic / SQLAlchemy) | [Task 3](#task-3-write-the-data-contract-in-code) | [contract.py](contract.py), [emitted-ddl.txt](emitted-ddl.txt), [contract-rejects-bad-data.txt](contract-rejects-bad-data.txt) | Done: the contract rejects bad data in a test; the saved output covers the Pydantic side, the database side is only in the emitted DDL |
+| 3. Relationship vs. attribute, surrogate vs. natural key, and justify | [Task 1](#task-1-reconstruct-the-er-model), [pod study](#pod-study-tasks-a-to-c) | [er-audit.md](er-audit.md), [er-sketches.md](er-sketches.md), [study-log.md](study-log.md) | Done in Task 1 and the pod study; the inheritance stretcher (Task 4) is in [inheritance.md](inheritance.md) |
+| 4. Express the schema as a code-first data contract (Pydantic / SQLAlchemy) | [Task 3](#task-3-write-the-data-contract-in-code) | [contract.py](contract.py), [emitted-ddl.txt](emitted-ddl.txt), [contract-rejects-bad-data.txt](contract-rejects-bad-data.txt), [contract-db-output.txt](contract-db-output.txt) | Done: bad data rejected by Pydantic and by the database (12/12 cases as expected); SQLite itself does not enforce `DATE` and `NUMERIC` |
 | 5. Write the requirements the schema forgot | [Task 3](#task-3-write-the-data-contract-in-code) | [er-audit.md](er-audit.md), [contract.py](contract.py) | Done: each rule placed in the app or in the database |
 
 ## Pod study (Tasks A to C)
@@ -70,14 +70,15 @@ This task was executed by myself.
 
 - Pydantic validates data in the app. SQLAlchemy enforces it in the database (foreign keys, `UNIQUE` serial number, `NUMERIC` price, and a `job_part` junction table that fixes the comma-separated list).
 - **Where each rule lives:** the `SN-` serial prefix and the real date type are checked in the Pydantic model, before data reaches the database. Foreign keys, `UNIQUE` and `NOT NULL` are enforced by the database, so they hold even if a different program writes to it.
-- Tested that the contract rejects bad data.
-- Files: [contract.py](contract.py), [emitted-ddl.txt](emitted-ddl.txt), [check_contract.py](check_contract.py), [contract-rejects-bad-data.txt](contract-rejects-bad-data.txt)
+- Tested that the contract rejects bad data, in the application and in the database. The database test (added with Claude on 24 December 2026) also shows the limit: SQLite accepts `'unknown'` as a date and `'abc'` as a price, so the Pydantic layer is needed too.
+- Files: [contract.py](contract.py), [emitted-ddl.txt](emitted-ddl.txt), [check_contract.py](check_contract.py), [contract-rejects-bad-data.txt](contract-rejects-bad-data.txt), [check_contract_db.py](check_contract_db.py), [contract-db-output.txt](contract-db-output.txt)
 
 ## Stretcher task (Task 4)
 
 Proves: [LG3](#lg3)
 
-- **Task 4, inheritance:** I modeled machines that are CNC mills and injection molders in two ways: one table with a type column, and separate tables joined by key. There is no separate file for this task in this folder.
+- **Task 4, inheritance:** I modeled machines that are CNC mills and injection molders in two ways: one table with a type column, and separate tables joined by key. The write-up, with a comparison and a decision, was made with Claude on 24 December 2026.
+- Files: [inheritance.md](inheritance.md), [inheritance.sql](inheritance.sql), [inheritance-output.txt](inheritance-output.txt)
 
 ---
 

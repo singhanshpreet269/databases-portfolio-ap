@@ -1,0 +1,20 @@
+== A: valid mill and molder
+1|SN-88120|cnc_mill|12000|5|
+2|SN-90000|injection_molder|||800
+== A: a mill with a clamp force (must be rejected)
+Error near line 49 of Module02/inheritance.sql: CHECK constraint failed: (kind = 'cnc_mill' AND spindle_rpm IS NOT NULL AND axes IS NOT NULL
+                           AND clamp_force_kn IS NULL)
+     OR (kind = 'injection_molder' AND clamp_force_kn IS NOT NULL
+                           AND spindle_rpm IS NULL AND axes IS NULL)
+== A: a mill without spindle data (must be rejected)
+Error near line 51 of Module02/inheritance.sql: CHECK constraint failed: (kind = 'cnc_mill' AND spindle_rpm IS NOT NULL AND axes IS NOT NULL
+                           AND clamp_force_kn IS NULL)
+     OR (kind = 'injection_molder' AND clamp_force_kn IS NOT NULL
+                           AND spindle_rpm IS NULL AND axes IS NULL)
+== B: valid mill and molder
+1|SN-88120|cnc_mill|12000|5|
+2|SN-90000|injection_molder|||800
+== B: machine 1 is a mill, now also a molder (must be rejected)
+Error near line 62 of Module02/inheritance.sql: FOREIGN KEY constraint failed
+== B: a mill with no row in cnc_mill (NOT caught by version B)
+3|SN-88121

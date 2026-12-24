@@ -23,8 +23,8 @@
 | [`task1.sql`](task1.sql), [`task2.sql`](task2.sql), [`task3.sql`](task3.sql), [`task5.sql`](task5.sql) | Statements for each task |
 | [`triggers.sql`](triggers.sql) | Trigger definitions |
 | [`ingest.py`](ingest.py), [`readings.csv`](readings.csv) | UPSERT-based ingestion script and test data |
-| [`bench.py`](bench.py) | Trigger cost benchmark |
-| [`taskA-output.txt`](taskA-output.txt), [`task1-output.txt`](task1-output.txt), [`task2-output.txt`](task2-output.txt), [`task3-output.txt`](task3-output.txt), [`task4-output.txt`](task4-output.txt), [`task5-output.txt`](task5-output.txt), [`bench-output.txt`](bench-output.txt), [`triggers.txt`](triggers.txt) | Raw outputs |
+| [`bench.py`](bench.py), [`bench_repeat.py`](bench_repeat.py) | Trigger cost benchmark: first version (3 runs) and repeated version (30 runs) |
+| [`taskA-output.txt`](taskA-output.txt), [`task1-output.txt`](task1-output.txt), [`task2-output.txt`](task2-output.txt), [`task3-output.txt`](task3-output.txt), [`task4-output.txt`](task4-output.txt), [`task5-output.txt`](task5-output.txt), [`bench-output.txt`](bench-output.txt), [`bench-repeat-output.txt`](bench-repeat-output.txt), [`triggers.txt`](triggers.txt) | Raw outputs |
 | [`error-log.md`](error-log.md) | Errors hit and how they were fixed |
 | [`integrity-notes.md`](integrity-notes.md) | Pod study notes |
 
@@ -179,9 +179,19 @@ END;
 | 3 | 0.1557 | 0.1746 |
 | Average | 0.140 | 0.113 |
 
-**Interpretation:** the trigger added about 25% on average, because each insert also looks up the sensor's metric and writes a second row. Run 3 is an outlier (the run without the trigger was slower), probably from caching or background load, so the numbers are indicative only.
+**First interpretation (superseded):** about 25% on average. Run 3 is an outlier (the run without the trigger was slower), so three runs were not enough.
 
-**Takeaway:** a trigger on a hot ingest path is a design decision. Here the cost is acceptable and the guarantee (no missed alarms, no unaudited changes) is worth it.
+**Repeated benchmark** ([`bench_repeat.py`](bench_repeat.py), [`bench-repeat-output.txt`](bench-repeat-output.txt); written and run with Claude on 24 December 2026, SQLite 3.53.1): the same 10,000 inserts, 30 runs per variant in alternating order, the whole benchmark repeated three times.
+
+| Benchmark | With trigger (median) | Without trigger (median) | Cost |
+|---|---|---|---|
+| 1 | 26.3 ms | 13.4 ms | 97% |
+| 2 | 25.7 ms | 13.2 ms | 95% |
+| 3 | 25.9 ms | 13.3 ms | 94% |
+
+**Interpretation:** when every row raises an alarm, the trigger costs about 95%, or 1.3 µs per insert, because each insert also looks up the sensor's metric and writes a second row. The outlier in the first benchmark hid most of this. The absolute times also differ from the first benchmark, so only the comparison within one benchmark counts. Readings that raise no alarm skip the second row; I did not measure that case.
+
+**Takeaway:** a trigger on a hot ingest path is a design decision. Doubling the insert time sounds bad, but 1.3 µs per reading is nothing for a sensor that sends one reading per second. The cost is acceptable and the guarantee (no missed alarms, no unaudited changes) is worth it.
 
 ---
 

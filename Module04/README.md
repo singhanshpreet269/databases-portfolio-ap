@@ -22,7 +22,7 @@ Goals from the [Module 4 workbook](https://github.com/iotempire/iotempire-teachi
 |---|---|---|---|
 | 1. Tables with NOT NULL, UNIQUE, CHECK, PRIMARY KEY, FOREIGN KEY and STRICT | Tasks A and 1 | [setup.sql](setup.sql), [taskA-output.txt](taskA-output.txt) (unconstrained table accepts junk), [task1-output.txt](task1-output.txt), [error-log.md](error-log.md) | Done: each layer rejects bad data with its own error |
 | 2. Generated columns derive values in the engine | Setup | [setup.sql](setup.sql) (`energy_j` generated column) | Done |
-| 3. Triggers enforce domain rules and maintain audit tables | Task 3, Task 5 (stretcher) | [triggers.sql](triggers.sql), [task3-output.txt](task3-output.txt), [task5-output.txt](task5-output.txt), [bench-output.txt](bench-output.txt) | Done: alarm and audit triggers; about 25% cost on 10,000 inserts; BEFORE vs AFTER compared |
+| 3. Triggers enforce domain rules and maintain audit tables | Task 3, Task 5 (stretcher) | [triggers.sql](triggers.sql), [task3-output.txt](task3-output.txt), [task5-output.txt](task5-output.txt), [bench-repeat-output.txt](bench-repeat-output.txt) | Done: alarm and audit triggers; about 95% cost on 10,000 alarming inserts (1.3 µs each); BEFORE vs AFTER compared |
 | 4. DML including UPSERT for idempotent ingestion | Task 2 | [task2.sql](task2.sql), [task2-output.txt](task2-output.txt), [ingest.py](ingest.py), [readings.csv](readings.csv) | Done: two runs, row count unchanged |
 | 5. Access control (DCL) from server GRANTs to a local-first setup | Task 4 | [Access control without a server](#access-control-without-a-server), [task4-output.txt](task4-output.txt) | Done: view, read-only connection and read-only file instead of GRANT |
 
@@ -43,7 +43,7 @@ Goals from the [Module 4 workbook](https://github.com/iotempire/iotempire-teachi
 - Each integrity layer rejected bad data with its own error: entity (`UNIQUE`), referential (`FOREIGN KEY`) and semantic (`CHECK`, `STRICT`). Errors are collected in [`error-log.md`](error-log.md).
 - `CHECK` lets NULL through, and a plausible but wrong value (400 degC on an 80 degC machine) passes every constraint. A `CHECK` passes when its condition is true **or** unknown (NULL), so it needs `NOT NULL` next to it.
 - The UPSERT kept the row count at 3 after running the ingest script twice on the same file, so a network retry cannot create duplicate readings.
-- The alarm trigger added about 25% to a 10,000-row ingest in my measurement (one run was an outlier). See [`bench.py`](bench.py) and [`bench-output.txt`](bench-output.txt).
+- The alarm trigger nearly doubles the insert time in the worst case, where every row raises an alarm: 26 ms against 13 ms for 10,000 rows, about 95% or 1.3 µs per insert ([`bench_repeat.py`](bench_repeat.py), [`bench-repeat-output.txt`](bench-repeat-output.txt)). My first benchmark said about 25%, but it had only 3 runs and one outlier ([`bench-output.txt`](bench-output.txt)).
 - With a `BEFORE INSERT` alarm trigger, a replayed reading created a duplicate alarm; with `AFTER INSERT` it did not. `AFTER INSERT` is the safer default, because it only runs once the row has passed every constraint.
 
 ## Access control without a server
@@ -63,8 +63,8 @@ I worked through the integrity layers with my pod, Smit, Chengpu Li and Sam Beza
 | [`task1.sql`](task1.sql), [`task2.sql`](task2.sql), [`task3.sql`](task3.sql), [`task5.sql`](task5.sql) | Statements for each task |
 | [`triggers.sql`](triggers.sql) | Trigger definitions |
 | [`ingest.py`](ingest.py), [`readings.csv`](readings.csv) | UPSERT-based ingestion script and test data |
-| [`bench.py`](bench.py) | Trigger cost benchmark |
-| [`taskA-output.txt`](taskA-output.txt), [`task1-output.txt`](task1-output.txt), [`task2-output.txt`](task2-output.txt), [`task3-output.txt`](task3-output.txt), [`task4-output.txt`](task4-output.txt), [`task5-output.txt`](task5-output.txt), [`bench-output.txt`](bench-output.txt), [`triggers.txt`](triggers.txt) | Raw terminal output for each task |
+| [`bench.py`](bench.py), [`bench_repeat.py`](bench_repeat.py) | Trigger cost benchmark: first version (3 runs) and repeated version (30 runs) |
+| [`taskA-output.txt`](taskA-output.txt), [`task1-output.txt`](task1-output.txt), [`task2-output.txt`](task2-output.txt), [`task3-output.txt`](task3-output.txt), [`task4-output.txt`](task4-output.txt), [`task5-output.txt`](task5-output.txt), [`bench-output.txt`](bench-output.txt), [`bench-repeat-output.txt`](bench-repeat-output.txt), [`triggers.txt`](triggers.txt) | Raw terminal output for each task |
 | [`error-log.md`](error-log.md) | Log of errors hit and how I fixed them |
 | [`integrity-notes.md`](integrity-notes.md) | Pod study notes |
 | [`../Reflections/ref04.md`](../Reflections/ref04.md) | Reflection for this module |
@@ -80,6 +80,7 @@ sqlite3 Module04/edge.db ".read Module04/task2.sql"
 python Module04/ingest.py Module04/edge.db Module04/readings.csv
 sqlite3 Module04/edge.db ".read Module04/task3.sql"
 python Module04/bench.py
+python Module04/bench_repeat.py
 ```
 
 Foreign keys are off by default in SQLite, so every session must run `PRAGMA foreign_keys = ON;` first (the scripts do this).

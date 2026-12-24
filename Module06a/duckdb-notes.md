@@ -113,7 +113,7 @@ Lea, the month-end report can move out of the operational database without the n
 
 - snappy: 2.46 MB
 - zstd: 1.44 MB (about 41% smaller)
-- The module's reference run showed the same dashboard query time for both. I did not time it on my machine, so I only claim the size difference. The smaller file wins once the data no longer fits in memory.
+- Same speed: [`zstd_race.py`](zstd_race.py) (21 alternating runs, done twice, added with Claude on 24 December 2026) gave medians of 14.1 and 14.8 ms for snappy and 14.5 and 14.7 ms for zstd, with identical results ([`zstd_race_output.txt`](zstd_race_output.txt)). This matches the module's reference run. The smaller file wins once the data no longer fits in memory.
 
 ## Homework (intense track): `refresh.py`
 
@@ -141,6 +141,6 @@ Row count and checksum match across runs, so the refresh is idempotent. The byte
 - [x] `EXPLAIN ANALYZE` output with the dominating operator ([`plan.py`](plan.py), [`plan_output.txt`](plan_output.txt))
 - [x] [`boundary.py`](boundary.py) with the `executemany` variant
 - [x] Memo to Lea and Yasmin
-- [x] [`zstd_copy.py`](zstd_copy.py) output
+- [x] [`zstd_copy.py`](zstd_copy.py) output and timing ([`zstd_race_output.txt`](zstd_race_output.txt))
 - [x] [`refresh.py`](refresh.py) and two runs plus `--check`
 - [x] [`Reflections/ref06a.md`](../Reflections/ref06a.md)

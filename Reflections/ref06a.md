@@ -27,7 +27,7 @@ My machine was slower than the reference numbers in the module, and the `execute
 ## What is still unclear or unfinished
 
 - `--check` only compares the Parquet with SQLite as they are now. It cannot detect that the refresh stopped running, because the old file still matches the old data. In my memo I handle this with a refresh timestamp in the report header and a person (the shift lead) who checks it. I have not built that timestamp yet, so it is a plan and not evidence.
-- I did not time the dashboard query on the zstd file, so I only claim the size difference.
+- I did not time the dashboard query on the zstd file at first. Added on 24 December 2026 with Claude: it is as fast as snappy (about 14.5 ms for both), so zstd only saves space here ([output](../Module06a/zstd_race_output.txt)).
 - I want to know which workload in my final project sits closest to the single-row boundary. I have not decided yet.
 
 ## Helping a school student
